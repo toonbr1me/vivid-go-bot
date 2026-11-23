@@ -97,6 +97,19 @@ func run() error {
 		client := remnawave.NewTagged(cfg.APIBaseURL, cfg.APIToken,
 			time.Duration(cfg.RequestTimeoutSecs*float64(time.Second)), cfg.RemnawaveUserTag)
 		panel = client
+		// Внешний сквад задаёт бренд подписки (заголовки, подстраницу и
+		// правила выдачи). Разрешаем его по имени, чтобы не хранить UUID
+		// в каждом окружении и не потерять сквад при пересоздании панели.
+		if name := strings.TrimSpace(cfg.ExternalSquadName); name != "" {
+			if uuid, err := client.ResolveExternalSquadUUID(ctx, name); err != nil {
+				logger.Warn("не удалось найти external squad по имени", "name", name, "err", err)
+			} else if uuid == "" {
+				logger.Warn("external squad с таким именем не найден", "name", name)
+			} else {
+				cfg.ExternalSquadUUID = uuid
+				logger.Info("external squad подключён", "name", name, "uuid", uuid)
+			}
+		}
 		if cfg.RemnawaveNamespace != "" {
 			scoped, err := remnawave.NewScoped(client, cfg.RemnawaveNamespace, cfg.SubscriptionBaseURL)
 			if err != nil {

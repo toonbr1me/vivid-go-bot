@@ -228,3 +228,66 @@ func TestCreateUserSendsBody(t *testing.T) {
 }
 
 func ptr[T any](value T) *T { return &value }
+
+func TestResetSubscriptionOperations(t *testing.T) {
+	var paths []string
+	server, _ := testServer(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			t.Errorf("method = %s", r.Method)
+		}
+		paths = append(paths, r.URL.Path)
+		var body map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Error(err)
+		}
+		switch r.URL.Path {
+		case "/api/users/7/actions/revoke":
+			if body["revokeOnlyPasswords"] != false {
+				t.Errorf("revoke body = %v", body)
+			}
+		case "/api/hwid/devices/delete-all":
+			if body["userId"] != float64(7) {
+				t.Errorf("delete body = %v", body)
+			}
+		default:
+			t.Errorf("path = %s", r.URL.Path)
+		}
+		_, _ = w.Write([]byte(`{"response":{}}`))
+	})
+	client := New(server.URL, "secret", 5*time.Second)
+	if err := client.RevokeSubscription(context.Background(), 7); err != nil {
+		t.Fatal(err)
+	}
+	if err := client.DeleteAllHWIDDevices(context.Background(), 7); err != nil {
+		t.Fatal(err)
+	}
+	if len(paths) != 2 {
+		t.Fatalf("calls = %v", paths)
+	}
+}
+
+func TestResolveExternalSquadUUIDByName(t *testing.T) {
+	server, request := testServer(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/external-squads" {
+			t.Errorf("path = %s", r.URL.Path)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"response":{"externalSquads":[{"uuid":"vivid-uuid","name":"Vivid page"},{"uuid":"berloga-uuid","name":"Berloga  page"}]}}`))
+	})
+	client := New(server.URL, "secret", 5*time.Second)
+
+	uuid, err := client.ResolveExternalSquadUUID(context.Background(), "  bErLoGa page ")
+	if err != nil {
+		t.Fatalf("resolve: %v", err)
+	}
+	if uuid != "berloga-uuid" {
+		t.Fatalf("uuid = %q, want berloga-uuid", uuid)
+	}
+	if request.request.Method != http.MethodGet {
+		t.Fatalf("method = %s", request.request.Method)
+	}
+	missing, err := client.ResolveExternalSquadUUID(context.Background(), "unknown")
+	if err != nil || missing != "" {
+		t.Fatalf("unknown squad = %q, %v", missing, err)
+	}
+}
