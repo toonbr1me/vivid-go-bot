@@ -52,6 +52,13 @@
       <p class="muted">Ссылка появится, когда панель закончит выдачу. Обновите страницу через минуту.</p>
       {{end}}
 
+      {{if .Data.Access.Found}}
+      <form method="post" action="/account/subscription/reset" onsubmit="return confirm('Старая ссылка перестанет работать, все устройства будут отвязаны. Продолжить?')">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <button class="btn btn-ghost btn-sm" type="submit">Полностью сбросить ссылку и устройства</button>
+      </form>
+      {{end}}
+
       {{if .Data.Access.Devices}}
       <div class="device-list">
         <h3>Подключённые устройства</h3>

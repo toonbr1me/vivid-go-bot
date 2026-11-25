@@ -149,6 +149,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("POST /account/orders/check", s.csrf(s.accountCheckOrder))
 	s.mux.HandleFunc("POST /account/recurring/cancel", s.csrf(s.accountCancelRecurring))
 	s.mux.HandleFunc("POST /account/devices/detach", s.csrf(s.accountDetachDevice))
+	s.mux.HandleFunc("POST /account/subscription/reset", s.csrf(s.accountResetSubscription))
 	s.mux.HandleFunc("POST /account/devices/buy", s.csrf(s.accountBuyDevices))
 	s.mux.HandleFunc("POST /account/devices/renew", s.csrf(s.accountRenewDevices))
 

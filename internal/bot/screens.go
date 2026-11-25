@@ -434,6 +434,9 @@ func (b *Bot) devicesScreen(ctx context.Context, tgID int64) (string, *telego.In
 		lines = append(lines, "", b.texts.Devices.BuySlotsHint)
 	}
 
+	if access.Found && access.PanelUserID != 0 {
+		rows = append(rows, []telego.InlineKeyboardButton{button("Полностью сбросить ссылку и устройства", "dev:reset:")})
+	}
 	rows = append(rows, b.backRow())
 	return strings.Join(lines, "\n"), keyboard(rows...)
 }

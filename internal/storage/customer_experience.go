@@ -47,20 +47,20 @@ type ExperienceStats struct {
 func (db *DB) CustomerExperience(ctx context.Context, days int) (h ExperienceStats, err error) {
 	err = db.Pool.QueryRow(ctx, `WITH paid AS (
 	 SELECT COALESCE(account_id,(SELECT id FROM accounts a WHERE a.telegram_id=o.telegram_id AND a.merged_into IS NULL LIMIT 1)) AS owner
-	 FROM orders o WHERE kind='subscription' AND status IN ('paid','provisioned') AND amount>0 AND provider<>'trial' AND created_at>now()-make_interval(days=>$1)
-	), journey AS (SELECT * FROM customer_journey WHERE day>=current_date-$1::int)
+	 FROM orders o WHERE kind='subscription' AND status IN ('paid','provisioned') AND amount>0 AND provider<>'trial' AND ($1::int=0 OR COALESCE(paid_at,created_at)>=now()-make_interval(days=>$1))
+	), journey AS (SELECT * FROM customer_journey WHERE $1::int=0 OR day>=(now()-make_interval(days=>$1))::date)
 	SELECT
 	 (SELECT count(DISTINCT subject_id) FROM journey WHERE step='subscription_viewed'),
-	 (SELECT count(DISTINCT COALESCE(account_id,(SELECT id FROM accounts a WHERE a.telegram_id=o.telegram_id AND a.merged_into IS NULL LIMIT 1))) FROM orders o WHERE provider='trial' AND status='provisioned' AND created_at>now()-make_interval(days=>$1)),
+	 (SELECT count(DISTINCT COALESCE(account_id,(SELECT id FROM accounts a WHERE a.telegram_id=o.telegram_id AND a.merged_into IS NULL LIMIT 1))) FROM orders o WHERE provider='trial' AND status='provisioned' AND ($1::int=0 OR COALESCE(paid_at,created_at)>=now()-make_interval(days=>$1))),
 	 (SELECT count(DISTINCT subject_id) FROM journey WHERE step='setup_started'),
 	 (SELECT count(DISTINCT subject_id) FROM journey WHERE step='import_requested'),
-	 (SELECT count(*) FROM accounts WHERE first_connected_at>now()-make_interval(days=>$1)),
+	 (SELECT count(*) FROM accounts WHERE first_connected_at IS NOT NULL AND ($1::int=0 OR first_connected_at>=now()-make_interval(days=>$1))),
 	 (SELECT count(DISTINCT owner) FROM paid),
 	 (SELECT count(*) FROM (SELECT owner FROM paid WHERE owner IS NOT NULL GROUP BY owner HAVING count(*)>1) r),
-	 (SELECT count(*) FROM support_tickets WHERE created_at>now()-make_interval(days=>$1)),
+	 (SELECT count(*) FROM support_tickets WHERE $1::int=0 OR created_at>=now()-make_interval(days=>$1)),
 	 (SELECT count(*) FROM paid),
 	 (SELECT percentile_cont(0.5) WITHIN GROUP(ORDER BY EXTRACT(EPOCH FROM (first_connected_at-created_at))/60)
-	 FROM accounts WHERE first_connected_at>=created_at AND first_connected_at>now()-make_interval(days=>$1))`, days).Scan(&h.Viewed, &h.Trial, &h.Setup, &h.Import, &h.Connected, &h.Paid, &h.Repeat, &h.Tickets, &h.PaidOrders, &h.ConnectMinutes)
+	 FROM accounts WHERE first_connected_at>=created_at AND ($1::int=0 OR first_connected_at>=now()-make_interval(days=>$1)))`, days).Scan(&h.Viewed, &h.Trial, &h.Setup, &h.Import, &h.Connected, &h.Paid, &h.Repeat, &h.Tickets, &h.PaidOrders, &h.ConnectMinutes)
 	if h.PaidOrders > 0 {
 		h.TicketsPerHundred = float64(h.Tickets) * 100 / float64(h.PaidOrders)
 	}

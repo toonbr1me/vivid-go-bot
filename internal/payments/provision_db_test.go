@@ -128,6 +128,9 @@ func (p *fakePanel) DeleteHWIDDevice(context.Context, int64, string) (bool, erro
 	return true, nil
 }
 
+func (p *fakePanel) DeleteAllHWIDDevices(context.Context, int64) error { return nil }
+func (p *fakePanel) RevokeSubscription(context.Context, int64) error   { return nil }
+
 // expireUpdates — сколько раз панели выставляли срок.
 func (p *fakePanel) expireUpdates() int {
 	p.mu.Lock()

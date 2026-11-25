@@ -62,21 +62,23 @@ type StatsSummary struct {
 	OpenTickets   int
 }
 
-// Stats собирает сводку за период в днях.
+// Stats собирает сводку за последние sinceDays дней; 0 означает всю историю.
 func (db *DB) Stats(ctx context.Context, sinceDays int) (StatsSummary, error) {
 	var s StatsSummary
 	var revenue int64
 	err := db.Pool.QueryRow(ctx, `
 		SELECT
-			(SELECT count(*) FROM accounts WHERE telegram_id IS NOT NULL),
-			(SELECT count(*) FROM orders WHERE status = 'provisioned' AND kind = 'subscription'),
+			(SELECT count(*) FROM accounts WHERE merged_into IS NULL
+               AND ($1::int = 0 OR created_at >= now() - make_interval(days => $1))),
+			(SELECT count(*) FROM orders WHERE status = 'provisioned' AND kind = 'subscription'
+               AND ($1::int = 0 OR COALESCE(provisioned_at, created_at) >= now() - make_interval(days => $1))),
 			(SELECT count(*) FROM orders WHERE status = 'provisioned' AND expire_at > now()),
 			(SELECT count(*) FROM orders WHERE status IN ('paid','provisioned') AND amount > 0
-			   AND created_at >= now() - make_interval(days => $1)),
+			   AND ($1::int = 0 OR COALESCE(paid_at, created_at) >= now() - make_interval(days => $1))),
 			(SELECT COALESCE(round(sum(amount) * 100), 0)::bigint FROM orders
 			   WHERE status IN ('paid','provisioned') AND amount > 0
-			     AND created_at >= now() - make_interval(days => $1)),
-			(SELECT count(*) FROM trials),
+			     AND ($1::int = 0 OR COALESCE(paid_at, created_at) >= now() - make_interval(days => $1))),
+			(SELECT count(*) FROM trials WHERE $1::int = 0 OR created_at >= now() - make_interval(days => $1)),
 			(SELECT count(*) FROM support_tickets WHERE status = 'open')`,
 		sinceDays).Scan(
 		&s.Users, &s.Subscriptions, &s.ActiveToday, &s.PaidOrders,
@@ -103,7 +105,7 @@ type FunnelRow struct {
 func (db *DB) FunnelSteps(ctx context.Context, days int) ([]FunnelRow, error) {
 	rows, err := db.Pool.Query(ctx, `
 		SELECT step, sum(hits)::bigint FROM funnel_daily
-		WHERE day >= current_date - $1::int
+		WHERE $1::int = 0 OR day >= (now() - make_interval(days => $1))::date
 		GROUP BY step ORDER BY sum(hits) DESC`, days)
 	if err != nil {
 		return nil, err

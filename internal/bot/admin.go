@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/toonbr1me/vivid-go-bot/internal/storage"
+
 	"github.com/mymmrac/telego"
 	"github.com/mymmrac/telego/telegohandler"
 )
@@ -84,7 +86,7 @@ func (b *Bot) adminCallback(ctx context.Context, queryID string, chatID telego.C
 			b.answer(ctx, queryID, "Недостаточно прав", true)
 			return
 		}
-		text, kb = b.statsScreen(ctx)
+		text, kb = b.statsScreen(ctx, arguments...)
 	case "tickets":
 		page := 0
 		if len(arguments) > 0 {
@@ -98,27 +100,42 @@ func (b *Bot) adminCallback(ctx context.Context, queryID string, chatID telego.C
 	b.answer(ctx, queryID, "", false)
 }
 
-func (b *Bot) statsScreen(ctx context.Context) (string, *telego.InlineKeyboardMarkup) {
-	summary, err := b.db.Stats(ctx, 7)
+func (b *Bot) statsScreen(ctx context.Context, requested ...string) (string, *telego.InlineKeyboardMarkup) {
+	key := ""
+	if len(requested) > 0 {
+		key = requested[0]
+	}
+	period := storage.ParseStatsPeriod(key)
+	summary, err := b.db.Stats(ctx, period.Days)
 	if err != nil {
 		return "⚠️ Не удалось собрать статистику.", keyboard(b.backRow())
 	}
 	lines := []string{
-		"📊 <b>Статистика за 7 дней</b>",
+		"📊 <b>Статистика · " + period.Label + "</b>",
+		"Последние 24 часа / 7 / 30 / 90 дней или вся история.",
 		"",
-		fmt.Sprintf("👥 Пользователей: <b>%d</b>", summary.Users),
+		fmt.Sprintf("👥 Новых аккаунтов: <b>%d</b>", summary.Users),
 		fmt.Sprintf("📦 Подписок выдано: <b>%d</b>", summary.Subscriptions),
-		fmt.Sprintf("✅ Активных сегодня: <b>%d</b>", summary.ActiveToday),
+		fmt.Sprintf("✅ Активных сейчас: <b>%d</b>", summary.ActiveToday),
 		fmt.Sprintf("💰 Оплаченных заказов: <b>%d</b>", summary.PaidOrders),
 		fmt.Sprintf("📈 Оборот: <b>%s</b>", priceText(summary.Revenue, b.cfg.Current().Currency)),
 		fmt.Sprintf("🎁 Пробных периодов: <b>%d</b>", summary.Trials),
-		fmt.Sprintf("✉️ Открытых обращений: <b>%d</b>", summary.OpenTickets),
+		fmt.Sprintf("✉️ Открытых обращений сейчас: <b>%d</b>", summary.OpenTickets),
 	}
-	return strings.Join(lines, "\n"), keyboard(
-		[]telego.InlineKeyboardButton{
-			button("🔄 Обновить", "admin:stats"),
-			button("← Панель", "admin:home"),
-		})
+	rows := [][]telego.InlineKeyboardButton{{}, {}}
+	for i, p := range storage.StatsPeriods() {
+		label := p.Label
+		if p.Key == period.Key {
+			label = "✓ " + label
+		}
+		row := 0
+		if i >= 3 {
+			row = 1
+		}
+		rows[row] = append(rows[row], button(label, "admin:stats:"+p.Key))
+	}
+	rows = append(rows, []telego.InlineKeyboardButton{button("🔄 Обновить", "admin:stats:"+period.Key), button("Назад", "admin:home")})
+	return strings.Join(lines, "\n"), keyboard(rows...)
 }
 
 func (b *Bot) adminTicketsScreen(ctx context.Context, tgID int64, requested ...int) (string, *telego.InlineKeyboardMarkup) {

@@ -291,6 +291,25 @@ func (s *Server) accountDetachDevice(w http.ResponseWriter, r *http.Request) {
 	s.flashRedirect(w, r, "/account/devices", "ok", "Устройство отвязано. Освободившийся слот можно занять снова.")
 }
 
+func (s *Server) accountResetSubscription(w http.ResponseWriter, r *http.Request) {
+	subject, ok := s.requireSubject(w, r, "/account")
+	if !ok {
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+	defer cancel()
+	access, err := s.pay.Access(ctx, *subject, panelUsername(subject))
+	if err != nil || !access.Found || access.PanelUserID == 0 {
+		s.flashRedirect(w, r, "/account", "error", "Подписка не найдена в панели.")
+		return
+	}
+	if err := s.pay.ResetSubscriptionLink(ctx, access.PanelUserID); err != nil {
+		s.flashRedirect(w, r, "/account", "error", "Не удалось полностью сбросить подписку. Проверьте новую ссылку и устройства или обратитесь в поддержку.")
+		return
+	}
+	s.flashRedirect(w, r, "/account", "ok", "Ссылка перевыпущена, устройства удалены. Подключите их заново по новой ссылке.")
+}
+
 func (s *Server) accountBuyDevices(w http.ResponseWriter, r *http.Request) {
 	subject, ok := s.requireSubject(w, r, "/account")
 	if !ok {

@@ -114,6 +114,11 @@ func (b *Bot) deviceCard(ctx context.Context, id int64) cardState {
 		index := len(state.Actions)
 		state.Actions = append(state.Actions, button("Дополнительные места", "card:slots"))
 		page.Buttons = append(page.Buttons, cardButton{Text: "Дополнительные места", Index: index})
+		if access.Found && access.PanelUserID != 0 {
+			index = len(state.Actions)
+			state.Actions = append(state.Actions, button("Сбросить ссылку и устройства", "dev:reset:"))
+			page.Buttons = append(page.Buttons, cardButton{Text: "Сбросить ссылку и устройства", Index: index})
+		}
 		state.Pages = append(state.Pages, page)
 	}
 	return state

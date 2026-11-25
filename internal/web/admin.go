@@ -88,6 +88,8 @@ func (s *Server) adminAccess(w http.ResponseWriter, r *http.Request) (adminSessi
 // ---------------------------------------------------------------------------
 
 type adminDashboard struct {
+	Period          storage.StatsPeriod
+	Periods         []storage.StatsPeriod
 	Experience      *storage.ExperienceStats
 	Stats           storage.StatsSummary
 	Funnel          []storage.FunnelRow
@@ -114,14 +116,15 @@ func (s *Server) adminHome(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
 	defer cancel()
 
-	data := adminDashboard{Owner: session.Owner}
-	if stats, err := s.db.Stats(ctx, 30); err == nil {
+	period := storage.ParseStatsPeriod(r.URL.Query().Get("period"))
+	data := adminDashboard{Owner: session.Owner, Period: period, Periods: storage.StatsPeriods()}
+	if stats, err := s.db.Stats(ctx, period.Days); err == nil {
 		data.Stats = stats
 	}
-	if funnel, err := s.db.FunnelSteps(ctx, 30); err == nil {
+	if funnel, err := s.db.FunnelSteps(ctx, period.Days); err == nil {
 		data.Funnel = funnel
 	}
-	if experience, err := s.db.CustomerExperience(ctx, 30); err == nil {
+	if experience, err := s.db.CustomerExperience(ctx, period.Days); err == nil {
 		data.Experience = &experience
 	}
 	if session.Owner {

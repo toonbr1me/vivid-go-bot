@@ -83,3 +83,48 @@ read-only mount `./themes/berloga:/app/web:ro`, `WEB_DIR=/app/web`,
 Сайт визуально проверен в браузере. App и DB healthy, в журнале ошибок нет.
 Для отката только оформления сохранены `before-berloga/compose.yml` и
 `before-berloga/app.env` в каталоге production на сервере.
+
+## Объединённая Remnawave-панель
+
+20 ноября 2026 production Go apps переключены с отдельных старых панелей на
+`https://meetgrato.vivid.surf`. `@berlogapnbot` работает с тегом `BERLOGA`,
+а независимая Vivid-инсталляция `@vividplus_bot` и `@vividsupbot` — с тегом
+`VIVID`. Все три Telegram-токена проверены через `getMe`; app и PostgreSQL
+обоих проектов healthy. Базы Go-приложений и подписки пользователей не
+переносились и не изменялись.
+
+`REMNAWAVE_USER_TAG=BERLOGA` ограничивает поиск и операции бота профилями
+с тегом `BERLOGA`; новые пользователи получают этот тег. Это также отделяет
+одноимённые Telegram ID разных сервисов в общей панели. Подписки из панели и
+редиректы старых ссылок ведут на `meetgrato.vivid.surf`.
+
+Для отдельного Go-проекта `/opt/vivid-independent` установлено
+`REMNAWAVE_USER_TAG=VIVID`, `API_BASE_URL` и `SUBSCRIPTION_BASE_URL` указывают
+на meetgrato. Отдельные Telegram-токены, PostgreSQL, публичный сайт Vivid и
+support-бот сохранены. Его release image:
+`vivid-bot:release-fc692b6-panel-tag-20261120`.
+
+Cloudflare Single Redirects включены для старых URL:
+
+- `nora.berlogapn.com/zhiv_id/*` → `meetgrato.vivid.surf/api/sub/*`;
+- `sub.vivid.surf/rav3t1de/*` → `meetgrato.vivid.surf/api/sub/*`.
+
+Используется временный HTTP 302 с сохранением query string. Оба правила
+проверены на живом запросе: старые ссылки возвращают 302, целевые ссылки
+подписок — 200. A-записи доменов оставлены прежними; включён Cloudflare proxy,
+чтобы редиректы выполнялись на edge.
+
+Новая версия app: `berloga-bot:release-fc692b6-panel-tag-20261120`.
+Резервные копии production-файлов на yotta-ger:
+`app.env.pre-unified-panel-20261120`,
+`compose.yml.pre-unified-panel-20261120`,
+`image/vivid.pre-unified-panel-20261120` и
+`image/Dockerfile.pre-unified-panel-20261120`.
+Для Vivid Go app сохранены `/opt/vivid-independent/app.env.pre-unified-panel-20261120`
+и `/opt/vivid-independent/compose.yml.pre-unified-panel-20261120`.
+
+На целевой панели подключены 9 из 16 узлов; остальные 7 всё ещё требуют
+восстановления доступа через mgr. Старая панель и её база оставлены для
+fallback. Cloudflare redirect rules и orange-cloud proxy можно откатить,
+выключив правила `unified-panel-berloga-subscription-redirect` и
+`unified-panel-vivid-subscription-redirect` и вернув прежний DNS-only режим.

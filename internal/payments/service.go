@@ -40,6 +40,8 @@ type Panel interface {
 	UpdateExpireAt(ctx context.Context, userID int64, expireAt time.Time, squads []string) (remnawave.User, error)
 	HWIDDevices(ctx context.Context, userID int64) ([]remnawave.HWIDDevice, error)
 	DeleteHWIDDevice(ctx context.Context, userID int64, hwid string) (bool, error)
+	DeleteAllHWIDDevices(ctx context.Context, userID int64) error
+	RevokeSubscription(ctx context.Context, userID int64) error
 }
 
 // Service — единственное место, где деньги превращаются в доступ.

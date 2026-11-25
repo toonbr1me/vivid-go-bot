@@ -177,6 +177,20 @@ func (c *ScopedClient) DeleteHWIDDevice(ctx context.Context, id int64, hwid stri
 	return c.client.DeleteHWIDDevice(ctx, id, hwid)
 }
 
+func (c *ScopedClient) DeleteAllHWIDDevices(ctx context.Context, id int64) error {
+	if err := c.owns(ctx, id); err != nil {
+		return err
+	}
+	return c.client.DeleteAllHWIDDevices(ctx, id)
+}
+
+func (c *ScopedClient) RevokeSubscription(ctx context.Context, id int64) error {
+	if err := c.owns(ctx, id); err != nil {
+		return err
+	}
+	return c.client.RevokeSubscription(ctx, id)
+}
+
 func (c *ScopedClient) ResetTraffic(ctx context.Context, id int64) error {
 	if err := c.owns(ctx, id); err != nil {
 		return err

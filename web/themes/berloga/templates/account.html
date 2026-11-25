@@ -12,6 +12,7 @@
 </article></div><p class="actions" style="margin-top:16px"><a class="btn btn-ghost" href="/buy">Продлить подписку</a></p>
 <details class="account-extra" id="devices"><summary>Устройства · {{.Data.DeviceLimit}} слотов</summary>
 {{if .Data.Access.Devices}}<div class="device-list">{{range .Data.Access.Devices}}<div class="device-row"><div><strong>{{if .Model}}{{.Model}}{{else}}{{.Platform}}{{end}}</strong><span class="muted small">{{.Platform}} · с {{.CreatedAt.Format "02.01.2006"}}</span></div><form method="post" action="/account/devices/detach"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="hwid" value="{{.HWID}}"><button class="btn btn-ghost btn-sm" type="submit">Отвязать</button></form></div>{{end}}</div>{{else}}<p class="muted">Пока ни одно устройство не подключено.</p>{{end}}
+{{if .Data.Access.Found}}<form method="post" action="/account/subscription/reset" onsubmit="return confirm('Старая ссылка перестанет работать, все устройства будут отвязаны. Продолжить?')"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="btn btn-ghost btn-sm" type="submit">Сбросить ссылку и устройства</button></form>{{end}}
 {{if .Data.DeviceEnabled}}
 <section class="section">
   <div class="section-head">

@@ -141,3 +141,14 @@ func (s *Service) RemoveAccessDevice(ctx context.Context, userID int64, hwid str
 	}
 	return s.panel.DeleteHWIDDevice(ctx, userID, hwid)
 }
+
+// ResetSubscriptionLink стирает устройства и перевыпускает ссылку подписки.
+func (s *Service) ResetSubscriptionLink(ctx context.Context, userID int64) error {
+	if !s.panelReady() || userID == 0 {
+		return ErrNoSubscription
+	}
+	if err := s.panel.RevokeSubscription(ctx, userID); err != nil {
+		return err
+	}
+	return s.panel.DeleteAllHWIDDevices(ctx, userID)
+}

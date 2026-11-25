@@ -509,6 +509,24 @@ func (c *Client) DeleteHWIDDevice(ctx context.Context, userID int64, hwid string
 	return data != nil, nil
 }
 
+// DeleteAllHWIDDevices удаляет все привязанные устройства пользователя.
+func (c *Client) DeleteAllHWIDDevices(ctx context.Context, userID int64) error {
+	if err := c.requireTag(ctx, userID); err != nil {
+		return err
+	}
+	_, err := c.do(ctx, http.MethodPost, "/api/hwid/devices/delete-all", nil, map[string]any{"userId": userID}, nil)
+	return err
+}
+
+// RevokeSubscription перевыпускает ключи и короткий адрес подписки.
+func (c *Client) RevokeSubscription(ctx context.Context, userID int64) error {
+	if err := c.requireTag(ctx, userID); err != nil {
+		return err
+	}
+	_, err := c.do(ctx, http.MethodPost, fmt.Sprintf("/api/users/%d/actions/revoke", userID), nil, map[string]any{"revokeOnlyPasswords": false}, nil)
+	return err
+}
+
 // DeleteUser удаляет пользователя панели. false — его уже нет.
 func (c *Client) DeleteUser(ctx context.Context, userID int64) (bool, error) {
 	if err := c.requireTag(ctx, userID); err != nil {

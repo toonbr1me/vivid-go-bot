@@ -1,0 +1,46 @@
+name: vivid-go-development
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    env_file:
+      - path: db.env
+        format: raw
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U vivid_dev -d vivid_dev]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging:
+      options: {max-size: 10m, max-file: '3'}
+  app:
+    image: ${APP_IMAGE:-vivid-go-bot:development-20261116-expandable}
+    restart: unless-stopped
+    env_file:
+      - path: app.env
+        format: raw
+    ports: [127.0.0.1:28080:8080]
+    volumes: [./themes/berloga:/app/web:ro]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:8080/healthz']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      options: {max-size: 10m, max-file: '3'}
+  subpage:
+    image: remnawave/subscription-page:latest
+    restart: unless-stopped
+    env_file:
+      - path: sub.env
+        format: raw
+    ports: [127.0.0.1:33010:3010]
+    logging:
+      options: {max-size: 10m, max-file: '3'}
+volumes:
+  db_data:

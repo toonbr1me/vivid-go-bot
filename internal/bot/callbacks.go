@@ -364,6 +364,30 @@ func (b *Bot) deviceCallback(ctx context.Context, queryID string, chatID telego.
 		))
 	case "confirmrm":
 		b.removeDevice(ctx, queryID, chatID, messageID, tgID, rest)
+	case "reset":
+		b.answer(ctx, queryID, "", false)
+		b.upsert(ctx, chatID, messageID, "<b>Полностью сбросить подписку?</b>\n\nСтарая ссылка перестанет работать, все устройства будут отвязаны. Подключите их заново по новой ссылке.", keyboard(
+			[]telego.InlineKeyboardButton{button("Да, сбросить всё", "dev:confirmreset:")},
+			[]telego.InlineKeyboardButton{button("Отмена", "nav:devices")},
+		))
+	case "confirmreset":
+		subject, err := b.subject(ctx, tgID)
+		if err != nil {
+			b.answer(ctx, queryID, "Профиль недоступен", true)
+			return
+		}
+		access, err := b.accessFor(ctx, subject)
+		if err != nil || !access.Found || access.PanelUserID == 0 {
+			b.answer(ctx, queryID, "Подписка не найдена", true)
+			return
+		}
+		if err := b.pay.ResetSubscriptionLink(ctx, access.PanelUserID); err != nil {
+			b.answer(ctx, queryID, "Не удалось полностью сбросить подписку. Проверьте ссылку и устройства или обратитесь в поддержку.", true)
+			return
+		}
+		b.answer(ctx, queryID, "Ссылка и устройства сброшены", false)
+		text, kb := b.devicesScreen(ctx, tgID)
+		b.upsert(ctx, chatID, messageID, text, kb)
 	default:
 		b.answer(ctx, queryID, "Неизвестное действие", true)
 	}

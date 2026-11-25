@@ -13,11 +13,18 @@
   </nav>
 </div>
 
+<nav class="admin-toolbar" aria-label="Период статистики">
+ {{range .Data.Periods}}<a class="btn {{if eq .Key $.Data.Period.Key}}btn-primary{{else}}btn-ghost{{end}}" href="/admin?period={{.Key}}"{{if eq .Key $.Data.Period.Key}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}
+</nav>
+<p class="muted small">Период: {{.Data.Period.Label}}. Последние 24 часа / 7 / 30 / 90 дней или вся история. Активные подписки и открытые обращения — на текущий момент.</p>
 <section class="admin-metrics">
- <div class="admin-metric"><span>Выручка за 30 дней</span><strong>{{money .Data.Stats.Revenue}}</strong></div>
+ <div class="admin-metric"><span>Выручка за период</span><strong>{{money .Data.Stats.Revenue}}</strong></div>
  <div class="admin-metric"><span>Оплаченных заказов</span><strong>{{.Data.Stats.PaidOrders}}</strong></div>
- <div class="admin-metric"><span>Аккаунтов</span><strong>{{.Data.Stats.Users}}</strong></div>
- <div class="admin-metric"><span>Открытых обращений</span><strong>{{.Data.Tickets}}</strong></div>
+ <div class="admin-metric"><span>Новых аккаунтов</span><strong>{{.Data.Stats.Users}}</strong></div>
+ <div class="admin-metric"><span>Выданных подписок за период</span><strong>{{.Data.Stats.Subscriptions}}</strong></div>
+ <div class="admin-metric"><span>Пробных периодов</span><strong>{{.Data.Stats.Trials}}</strong></div>
+ <div class="admin-metric"><span>Активных подписок сейчас</span><strong>{{.Data.Stats.ActiveToday}}</strong></div>
+ <div class="admin-metric"><span>Открытых обращений сейчас</span><strong>{{.Data.Tickets}}</strong></div>
 </section>
 <section class="grid-two">
   <article class="card">
@@ -33,7 +40,7 @@
 
   <article class="card">
       <div class="card-head"><h2>Воронка</h2></div>
-      {{with .Data.Experience}}<h3>Путь клиента · 30 дней</h3><dl class="facts"><div><dt>Открыли подписку</dt><dd>{{.Viewed}}</dd></div><div><dt>Активировали пробный доступ</dt><dd>{{.Trial}}</dd></div><div><dt>Начали настройку</dt><dd>{{.Setup}}</dd></div><div><dt>Нажали «Добавить подписку»</dt><dd>{{.Import}}</dd></div><div><dt>Первое подключение по данным панели</dt><dd>{{.Connected}}</dd></div><div><dt>Платящие клиенты</dt><dd>{{.Paid}}</dd></div><div><dt>Клиенты с повторной покупкой за период</dt><dd>{{.Repeat}}</dd></div><div><dt>Обращений на 100 платных заказов</dt><dd>{{printf "%.1f" .TicketsPerHundred}}</dd></div>{{if .ConnectMinutes}}<div><dt>Медиана до первого подключения с регистрации, мин</dt><dd>{{printf "%.0f" (float .ConnectMinutes)}}</dd></div>{{end}}</dl><p class="muted small">Нажатие кнопки не подтверждает импорт или соединение. Показатели за период могут относиться к разным группам клиентов.</p>{{end}}
+      {{with .Data.Experience}}<h3>Путь клиента · {{$.Data.Period.Label}}</h3><dl class="facts"><div><dt>Открыли подписку</dt><dd>{{.Viewed}}</dd></div><div><dt>Активировали пробный доступ</dt><dd>{{.Trial}}</dd></div><div><dt>Начали настройку</dt><dd>{{.Setup}}</dd></div><div><dt>Нажали «Добавить подписку»</dt><dd>{{.Import}}</dd></div><div><dt>Первое подключение по данным панели</dt><dd>{{.Connected}}</dd></div><div><dt>Платящие клиенты</dt><dd>{{.Paid}}</dd></div><div><dt>Клиенты с повторной покупкой за период</dt><dd>{{.Repeat}}</dd></div><div><dt>Обращений на 100 платных заказов</dt><dd>{{printf "%.1f" .TicketsPerHundred}}</dd></div>{{if .ConnectMinutes}}<div><dt>Медиана до первого подключения с регистрации, мин</dt><dd>{{printf "%.0f" (float .ConnectMinutes)}}</dd></div>{{end}}</dl><p class="muted small">Дневные события включают весь граничный день. Нажатие кнопки не подтверждает импорт или соединение. Показатели за период могут относиться к разным группам клиентов.</p>{{end}}
     {{if .Data.Funnel}}
     <dl class="facts">
       {{range .Data.Funnel}}<div><dt>{{.Step}}</dt><dd>{{.Hits}}</dd></div>{{end}}
