@@ -3,7 +3,10 @@ BIN := bin/vivid
 # Тестовая база: тесты с базой пропускаются, если адрес не задан.
 TEST_DB ?= postgres://postgres@localhost:5432/vivid_test?sslmode=disable
 
-.PHONY: build run fmt vet test test-db test-race tidy docker-up docker-down
+.PHONY: build run fmt vet test test-db test-race tidy check docker-up docker-down
+
+# Полная локальная проверка перед пушем: то же, что CI (без race и govulncheck).
+check: build vet test
 
 build:
 	go build -trimpath -o $(BIN) ./cmd/vivid

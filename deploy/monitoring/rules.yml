@@ -1,0 +1,46 @@
+groups:
+  - name: vivid
+    rules:
+      - alert: BotDown
+        expr: up{job="vivid-bots"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Бот недоступен: {{ $labels.brand }}"
+          description: "Prometheus не может собрать /metrics с {{ $labels.instance }} уже 2 минуты."
+
+      - alert: NodeDown
+        expr: up{job="node"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Node-exporter недоступен на production-сервере"
+
+      - alert: DiskSpaceLow
+        expr: node_filesystem_avail_bytes{job="node",mountpoint="/"} / node_filesystem_size_bytes{job="node",mountpoint="/"} * 100 < 20
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "На диске осталось меньше 20% места"
+          description: "Свободно {{ $value | printf \"%.1f\" }}% на {{ $labels.instance }}."
+
+      - alert: PaidOrdersStuck
+        expr: vivid_paid_waiting > 0
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Оплаченные заказы ждут выдачи: {{ $labels.brand }}"
+          description: "{{ $value }} оплаченных заказов не выданы более 10 минут."
+
+      - alert: PaymentInboxBacklog
+        expr: vivid_payment_inbox_pending > 5
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Очередь платежных колбэков: {{ $labels.brand }}"
+          description: "{{ $value }} необработанных событий в payment_inbox более 15 минут."
