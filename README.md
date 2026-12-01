@@ -1,5 +1,20 @@
 # vivid-go-bot
 
+**Установка на свой сервер одной командой:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/toonbr1me/vivid-go-bot/main/install.sh | bash
+```
+Мастер спросит бренд, токен бота, домен и платёжки, поднимет стек и поставит
+CLI `vivid` (status / logs / backup / doctor / update). Подробности и ручная
+настройка реверс-прокси: [docs/install.md](docs/install.md).
+
+Диагностика существующей установки: `vivid doctor` (или `bin/vivid doctor`
+при запуске из исходников) — проверит токен Telegram, базу, панель и ключи
+платёжек с понятными подсказками.
+
+Своя тема оформления за минуту: `make theme-new NAME=mybrand`, локальное
+превью — `make theme-preview NAME=mybrand` (см. [docs/themes.md](docs/themes.md)).
+
 Новые рабочие сценарии: [поддержка, каталог, подарки, история,
 поведенческие рассылки и эксплуатация](docs/product-operations.md).
 

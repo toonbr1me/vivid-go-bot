@@ -99,6 +99,12 @@ func TestLoadDefaults(t *testing.T) {
 	if settings.WebDir != "web" {
 		t.Errorf("каталог сайта = %q, ждали web", settings.WebDir)
 	}
+	if settings.WebhookHost != "0.0.0.0" || settings.WebhookPort != 8080 {
+		t.Errorf("адрес HTTP-сервера = %s:%d, ждали 0.0.0.0:8080", settings.WebhookHost, settings.WebhookPort)
+	}
+	if settings.RequestTimeoutSecs != 10 {
+		t.Errorf("таймаут внешних запросов = %v, ждали 10", settings.RequestTimeoutSecs)
+	}
 	if settings.TrafficLimitBytes != nil {
 		t.Errorf("лимит трафика без настройки = %v, ждали nil", *settings.TrafficLimitBytes)
 	}

@@ -22,6 +22,7 @@ import (
 
 	"github.com/toonbr1me/vivid-go-bot/internal/bot"
 	"github.com/toonbr1me/vivid-go-bot/internal/config"
+	"github.com/toonbr1me/vivid-go-bot/internal/doctor"
 	"github.com/toonbr1me/vivid-go-bot/internal/jobs"
 	"github.com/toonbr1me/vivid-go-bot/internal/llm"
 	"github.com/toonbr1me/vivid-go-bot/internal/payments"
@@ -32,6 +33,14 @@ import (
 )
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "doctor" {
+		// Диагностика не вызывает config.Load и не открывает основной сервис.
+		// .env читается по возможности; при ошибке остаётся окружение процесса.
+		if err := loadDotEnv(".env"); err != nil {
+			fmt.Fprintf(os.Stderr, "Предупреждение: .env не прочитан (%v); используется только окружение процесса.\n", err)
+		}
+		os.Exit(doctor.Run(context.Background(), os.Stdout))
+	}
 	if err := run(); err != nil {
 		slog.Error("сервис остановлен с ошибкой", "err", err)
 		os.Exit(1)
