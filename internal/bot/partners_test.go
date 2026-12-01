@@ -107,8 +107,10 @@ func TestPartnerCardShowsCabinetStatsAndRewardHistory(t *testing.T) {
 	text, _ := b.partnerCard(ctx, partner.ID)
 	for _, want := range []string{
 		"Привлечено клиентов: 2", "Оплатили: 1 (конверсия: 50.0%)",
-		"Начислено всего: 30 ₽", "За последние 30 дней: 10 ₽",
-		"Доступно к выплате: 0 ₽", "Ожидает зачисления: 30 ₽",
+		"Начислено всего: " + priceText(3000, "RUB"),
+		"За последние 30 дней: " + priceText(1000, "RUB"),
+		"Доступно к выплате: " + priceText(0, "RUB"),
+		"Ожидает зачисления: " + priceText(3000, "RUB"),
 		"Последние начисления:", "код <code>CABINET10</code>",
 		"заказ <code>" + shortID(recentOrder) + "</code>",
 	} {
@@ -139,8 +141,9 @@ func TestPartnerCardShowsCabinetStatsAndRewardHistory(t *testing.T) {
 	}
 	text, _ = b.partnerCard(ctx, partner.ID)
 	for _, want := range []string{
-		"Доступно к выплате: 25 ₽", "Ожидает зачисления: 0 ₽",
-		"Заявки на выплату ожидают решения: 5 ₽",
+		"Доступно к выплате: " + priceText(2500, "RUB"),
+		"Ожидает зачисления: " + priceText(0, "RUB"),
+		"Заявки на выплату ожидают решения: " + priceText(500, "RUB"),
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("после привязки в карточке нет %q:\n%s", want, text)

@@ -109,6 +109,11 @@ func TestWinbackScheduleAndIdempotency(t *testing.T) {
 	if len(sender.sent) != 1 || sender.sent[0] != "шаг 1" {
 		t.Fatalf("первый шаг = %q", sender.sent)
 	}
+	// FinishWinbackTouch пишет реальный now() БД, который чуть позже захваченного
+	// выше now. Приводим доставку к логическим часам теста перед проверкой границы.
+	if _, err := db.Pool.Exec(ctx, `UPDATE winback_touches SET sent_at = $1 WHERE step = 1`, now); err != nil {
+		t.Fatal(err)
+	}
 
 	if err := runWinbackReminders(ctx, db, sender, now.Add(4*24*time.Hour-time.Minute), options); err != nil {
 		t.Fatal(err)
@@ -211,6 +216,9 @@ func TestWinbackAttributesReturnOnlyToLatestTouch(t *testing.T) {
 	options := testWinbackOptions()
 	options.days = []int{3, 4, 14}
 	if err := runWinbackReminders(ctx, db, sender, now, options); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Pool.Exec(ctx, `UPDATE winback_touches SET sent_at = $1 WHERE step = 1`, now); err != nil {
 		t.Fatal(err)
 	}
 	if err := runWinbackReminders(ctx, db, sender, now.Add(24*time.Hour), options); err != nil {
