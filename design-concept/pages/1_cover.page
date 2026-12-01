@@ -1,0 +1,158 @@
+pageType: cover
+background:
+  type: solid
+  color: "$bg"
+elements:
+  # мягкое акцентное свечение сверху слева
+  - elementId: glow
+    elementType: shape
+    bounds: [-220, -260, 640, 640]
+    shapeName: ellipse
+    fill:
+      type: gradient
+      gradientType: radial
+      stops:
+        - {position: 0, color: "#6D5EFC33"}
+        - {position: 1, color: "#6D5EFC00"}
+
+  - elementId: brand-mark
+    elementType: shape
+    bounds: [80, 96, 44, 44]
+    shapeName: roundRect
+    adjustments: [28000]
+    fill: {type: solid, color: "$accent"}
+  - elementId: brand-letter
+    elementType: text
+    bounds: [80, 96, 44, 44]
+    content:
+      fontFamily: Unbounded
+      fontSize: 20
+      bold: true
+      color: "#FFFFFF"
+      align: [center, middle]
+      wrap: false
+      text: |
+        V
+  - elementId: brand-name
+    elementType: text
+    bounds: [136, 96, 200, 44]
+    content:
+      fontFamily: Unbounded
+      fontSize: 18
+      color: "$text"
+      align: [left, middle]
+      wrap: false
+      text: |
+        Vivid
+
+  - elementId: kicker
+    elementType: text
+    bounds: [80, 236, 700, 22]
+    content:
+      style: "$pageKicker"
+      wrap: false
+      text: |
+        ДИЗАЙН-КОНЦЕПЦИЯ · ДЕКАБРЬ 2026
+  - elementId: title
+    elementType: text
+    bounds: [80, 268, 1000, 120]
+    content:
+      fontFamily: Unbounded
+      fontSize: 56
+      color: "$text"
+      lineHeight: 1.15
+      text: |
+        Новый вид сайта
+        и rich-режима бота
+  - elementId: subtitle
+    elementType: text
+    bounds: [80, 424, 780, 56]
+    content:
+      fontSize: 17
+      color: "$muted"
+      lineHeight: 1.55
+      text: |
+        Единая типографика, спокойные акценты и понятная иерархия
+        на лендинге, в кабинете и в сообщениях Telegram.
+
+  - elementId: rule
+    elementType: shape
+    bounds: [80, 508, 1120, 1]
+    shapeName: rect
+    fill: {type: solid, color: "$border"}
+
+  # три раздела концепции
+  - elementId: scope1-icon
+    elementType: icon
+    bounds: [80, 532, 22, 22]
+    iconName: "fas:globe"
+    fill: {type: solid, color: "$accentSoft"}
+  - elementId: scope1-title
+    elementType: text
+    bounds: [112, 530, 320, 24]
+    content:
+      fontSize: 16
+      bold: true
+      color: "$text"
+      wrap: false
+      text: |
+        Сайт
+  - elementId: scope1-note
+    elementType: text
+    bounds: [112, 558, 320, 60]
+    content:
+      style: "$note"
+      text: |
+        Лендинг, тарифы, кабинет.
+        Шрифты, иконки, состояния
+        и доступность.
+
+  - elementId: scope2-icon
+    elementType: icon
+    bounds: [480, 532, 22, 22]
+    iconName: "fab:telegram"
+    fill: {type: solid, color: "$accentSoft"}
+  - elementId: scope2-title
+    elementType: text
+    bounds: [512, 530, 320, 24]
+    content:
+      fontSize: 16
+      bold: true
+      color: "$text"
+      wrap: false
+      text: |
+        Rich-режим бота
+  - elementId: scope2-note
+    elementType: text
+    bounds: [512, 558, 320, 60]
+    content:
+      style: "$note"
+      text: |
+        Экраны сообщений: иерархия
+        заголовков, таблицы фактов,
+        статус-маркеры.
+
+  - elementId: scope3-icon
+    elementType: icon
+    bounds: [880, 532, 22, 22]
+    iconName: "fas:palette"
+    fill: {type: solid, color: "$accentSoft"}
+  - elementId: scope3-title
+    elementType: text
+    bounds: [912, 530, 320, 24]
+    content:
+      fontSize: 16
+      bold: true
+      color: "$text"
+      wrap: false
+      text: |
+        Дизайн-токены
+  - elementId: scope3-note
+    elementType: text
+    bounds: [912, 558, 300, 60]
+    content:
+      style: "$note"
+      text: |
+        Палитра, типографика
+        и компоненты — одной
+        системой для всех тем.

@@ -13,7 +13,7 @@ func TestUniversalScreenUsesRichDelivery(t *testing.T) {
 	if err := handler.deliver(context.Background(), telego.ChatID{ID: 7}, 0, "<b>Поддержка</b>\n\nОтвет здесь\nВторая строка", keyboard([]telego.InlineKeyboardButton{button("Ответить", "ticket:reply:5")})); err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"<h3>Поддержка</h3>", "Ответ здесь<br/>Вторая строка", `data="ticket:reply:5"`} {
+	for _, want := range []string{"<h2>Поддержка</h2>", "Ответ здесь<br/>Вторая строка", `data="ticket:reply:5"`} {
 		if !strings.Contains(got.RichMessage.HTML, want) {
 			t.Fatalf("нет %q: %s", want, got.RichMessage.HTML)
 		}

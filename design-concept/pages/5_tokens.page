@@ -1,0 +1,653 @@
+pageType: content
+background:
+  type: solid
+  color: "$bg"
+elements:
+  - elementId: kicker
+    elementType: text
+    bounds: [60, 26, 500, 16]
+    content:
+      style: "$pageKicker"
+      wrap: false
+      text: |
+        04 · ДИЗАЙН-ТОКЕНЫ
+
+  # ===== колонка 1: цвета =====
+  - elementId: col1-title
+    elementType: text
+    bounds: [60, 64, 300, 26]
+    content:
+      fontFamily: Unbounded
+      fontSize: 17
+      color: "$text"
+      wrap: false
+      text: |
+        Цвета
+
+  - elementId: sw1
+    elementType: shape
+    bounds: [60, 104, 30, 30]
+    shapeName: roundRect
+    adjustments: [20000]
+    fill: {type: solid, color: "$bg"}
+    border: {style: solid, width: 1, color: "$border"}
+  - elementId: sw1-t
+    elementType: text
+    bounds: [102, 104, 260, 30]
+    content:
+      fontSize: 12
+      align: [left, middle]
+      wrap: false
+      text: |
+        <p><strong>bg</strong> <span style="color:$muted"> #0A0D16 · фон страницы</span></p>
+  - elementId: sw2
+    elementType: shape
+    bounds: [60, 146, 30, 30]
+    shapeName: roundRect
+    adjustments: [20000]
+    fill: {type: solid, color: "$surface"}
+    border: {style: solid, width: 1, color: "$border"}
+  - elementId: sw2-t
+    elementType: text
+    bounds: [102, 146, 260, 30]
+    content:
+      fontSize: 12
+      align: [left, middle]
+      wrap: false
+      text: |
+        <p><strong>surface</strong> <span style="color:$muted"> #111624 · карточки</span></p>
+  - elementId: sw3
+    elementType: shape
+    bounds: [60, 188, 30, 30]
+    shapeName: roundRect
+    adjustments: [20000]
+    fill: {type: solid, color: "$surfaceAlt"}
+    border: {style: solid, width: 1, color: "$border"}
+  - elementId: sw3-t
+    elementType: text
+    bounds: [102, 188, 260, 30]
+    content:
+      fontSize: 12
+      align: [left, middle]
+      wrap: false
+      text: |
+        <p><strong>surface-alt</strong> <span style="color:$muted"> #1A2033 · кнопки, поля</span></p>
+  - elementId: sw4
+    elementType: shape
+    bounds: [60, 230, 30, 30]
+    shapeName: roundRect
+    adjustments: [20000]
+    fill: {type: solid, color: "$text"}
+  - elementId: sw4-t
+    elementType: text
+    bounds: [102, 230, 260, 30]
+    content:
+      fontSize: 12
+      align: [left, middle]
+      wrap: false
+      text: |
+        <p><strong>text</strong> <span style="color:$muted"> #EEF1FF · основной текст</span></p>
+  - elementId: sw5
+    elementType: shape
+    bounds: [60, 272, 30, 30]
+    shapeName: roundRect
+    adjustments: [20000]
+    fill: {type: solid, color: "$muted"}
+  - elementId: sw5-t
+    elementType: text
+    bounds: [102, 272, 260, 30]
+    content:
+      fontSize: 12
+      align: [left, middle]
+      wrap: false
+      text: |
+        <p><strong>muted</strong> <span style="color:$muted"> #96A0B5 · подписи</span></p>
+  - elementId: sw6
+    elementType: shape
+    bounds: [60, 314, 30, 30]
+    shapeName: roundRect
+    adjustments: [20000]
+    fill: {type: solid, color: "$accent"}
+  - elementId: sw6-t
+    elementType: text
+    bounds: [102, 314, 260, 30]
+    content:
+      fontSize: 12
+      align: [left, middle]
+      wrap: false
+      text: |
+        <p><strong>accent</strong> <span style="color:$muted"> #6D5EFC · действие</span></p>
+  - elementId: sw7
+    elementType: shape
+    bounds: [60, 356, 30, 30]
+    shapeName: roundRect
+    adjustments: [20000]
+    fill: {type: solid, color: "$accentSoft"}
+  - elementId: sw7-t
+    elementType: text
+    bounds: [102, 356, 260, 30]
+    content:
+      fontSize: 12
+      align: [left, middle]
+      wrap: false
+      text: |
+        <p><strong>accent-soft</strong> <span style="color:$muted"> #8F84FF · ссылки, фокус</span></p>
+  - elementId: sw8
+    elementType: shape
+    bounds: [60, 398, 30, 30]
+    shapeName: roundRect
+    adjustments: [20000]
+    fill: {type: solid, color: "$border"}
+  - elementId: sw8-t
+    elementType: text
+    bounds: [102, 398, 260, 30]
+    content:
+      fontSize: 12
+      align: [left, middle]
+      wrap: false
+      text: |
+        <p><strong>border</strong> <span style="color:$muted"> #242C42 · границы</span></p>
+  - elementId: sw9
+    elementType: shape
+    bounds: [60, 440, 30, 30]
+    shapeName: roundRect
+    adjustments: [20000]
+    fill: {type: solid, color: "$success"}
+  - elementId: sw9-t
+    elementType: text
+    bounds: [102, 440, 260, 30]
+    content:
+      fontSize: 12
+      align: [left, middle]
+      wrap: false
+      text: |
+        <p><strong>success</strong> <span style="color:$muted"> #35C77B · активно</span></p>
+  - elementId: sw10
+    elementType: shape
+    bounds: [60, 482, 30, 30]
+    shapeName: roundRect
+    adjustments: [20000]
+    fill: {type: solid, color: "$warn"}
+  - elementId: sw10-t
+    elementType: text
+    bounds: [102, 482, 260, 30]
+    content:
+      fontSize: 12
+      align: [left, middle]
+      wrap: false
+      text: |
+        <p><strong>warn</strong> <span style="color:$muted"> #F0B44C · новый токен</span></p>
+  - elementId: sw11
+    elementType: shape
+    bounds: [60, 524, 30, 30]
+    shapeName: roundRect
+    adjustments: [20000]
+    fill: {type: solid, color: "$danger"}
+  - elementId: sw11-t
+    elementType: text
+    bounds: [102, 524, 260, 30]
+    content:
+      fontSize: 12
+      align: [left, middle]
+      wrap: false
+      text: |
+        <p><strong>danger</strong> <span style="color:$muted"> #FF6B6B · ошибки</span></p>
+  - elementId: sw12
+    elementType: shape
+    bounds: [60, 566, 30, 30]
+    shapeName: roundRect
+    adjustments: [20000]
+    fill: {type: solid, color: "$info"}
+  - elementId: sw12-t
+    elementType: text
+    bounds: [102, 566, 260, 30]
+    content:
+      fontSize: 12
+      align: [left, middle]
+      wrap: false
+      text: |
+        <p><strong>info</strong> <span style="color:$muted"> #5EA8FF · новый токен</span></p>
+  - elementId: col1-note
+    elementType: text
+    bounds: [60, 616, 320, 40]
+    content:
+      style: "$note"
+      text: |
+        Все ключи — CSS-переменные из theme.json;
+        тема владельца меняет их без правок кода.
+
+  # ===== колонка 2: типографика и иконки =====
+  - elementId: col2-title
+    elementType: text
+    bounds: [440, 64, 300, 26]
+    content:
+      fontFamily: Unbounded
+      fontSize: 17
+      color: "$text"
+      wrap: false
+      text: |
+        Типографика
+  - elementId: ty1
+    elementType: text
+    bounds: [440, 104, 360, 34]
+    content:
+      fontFamily: Unbounded
+      fontSize: 22
+      color: "$text"
+      wrap: false
+      text: |
+        Заголовок экрана
+  - elementId: ty1-cap
+    elementType: text
+    bounds: [440, 142, 360, 14]
+    content:
+      fontSize: 10.5
+      color: "$muted"
+      wrap: false
+      text: |
+        Unbounded · заголовки, цены, бренд
+  - elementId: ty2
+    elementType: text
+    bounds: [440, 176, 360, 44]
+    content:
+      fontSize: 14
+      color: "$text"
+      lineHeight: 1.5
+      text: |
+        Основной текст, подписи и кнопки —
+        один шрифт на сайте и в макетах.
+  - elementId: ty2-cap
+    elementType: text
+    bounds: [440, 224, 360, 14]
+    content:
+      fontSize: 10.5
+      color: "$muted"
+      wrap: false
+      text: |
+        Golos Text · текст и интерфейс
+  - elementId: ty-rule
+    elementType: shape
+    bounds: [440, 258, 360, 1]
+    shapeName: rect
+    fill: {type: solid, color: "$border"}
+  - elementId: ty-scale
+    elementType: text
+    bounds: [440, 274, 360, 120]
+    content:
+      fontSize: 12
+      lineHeight: 1.9
+      text: |
+        <p><strong>Дисплей</strong> — <span style="color:$muted">22–30 · Unbounded 600</span></p>
+        <p><strong>Заголовок</strong> — <span style="color:$muted">17–20 · Golos 700</span></p>
+        <p><strong>Текст</strong> — <span style="color:$muted">13–14 · Golos 400</span></p>
+        <p><strong>Подпись</strong> — <span style="color:$muted">10.5–12 · Golos 400</span></p>
+
+  - elementId: col2b-title
+    elementType: text
+    bounds: [440, 420, 300, 26]
+    content:
+      fontFamily: Unbounded
+      fontSize: 17
+      color: "$text"
+      wrap: false
+      text: |
+        Иконки
+  - elementId: ic1-bg
+    elementType: shape
+    bounds: [440, 458, 44, 44]
+    shapeName: roundRect
+    adjustments: [26000]
+    fill: {type: solid, color: "#6D5EFC29"}
+    border: {style: solid, width: 1, color: "#6D5EFC4D"}
+  - elementId: ic1
+    elementType: icon
+    bounds: [451, 469, 22, 22]
+    iconName: "fas:bolt"
+    fill: {type: solid, color: "$accentSoft"}
+  - elementId: ic2-bg
+    elementType: shape
+    bounds: [496, 458, 44, 44]
+    shapeName: roundRect
+    adjustments: [26000]
+    fill: {type: solid, color: "#6D5EFC29"}
+    border: {style: solid, width: 1, color: "#6D5EFC4D"}
+  - elementId: ic2
+    elementType: icon
+    bounds: [507, 469, 22, 22]
+    iconName: "fas:lock"
+    fill: {type: solid, color: "$accentSoft"}
+  - elementId: ic3-bg
+    elementType: shape
+    bounds: [552, 458, 44, 44]
+    shapeName: roundRect
+    adjustments: [26000]
+    fill: {type: solid, color: "#6D5EFC29"}
+    border: {style: solid, width: 1, color: "#6D5EFC4D"}
+  - elementId: ic3
+    elementType: icon
+    bounds: [563, 469, 22, 22]
+    iconName: "fas:mobile-screen"
+    fill: {type: solid, color: "$accentSoft"}
+  - elementId: ic4-bg
+    elementType: shape
+    bounds: [608, 458, 44, 44]
+    shapeName: roundRect
+    adjustments: [26000]
+    fill: {type: solid, color: "#6D5EFC29"}
+    border: {style: solid, width: 1, color: "#6D5EFC4D"}
+  - elementId: ic4
+    elementType: icon
+    bounds: [619, 469, 22, 22]
+    iconName: "fas:comment-dots"
+    fill: {type: solid, color: "$accentSoft"}
+  - elementId: ic5-bg
+    elementType: shape
+    bounds: [664, 458, 44, 44]
+    shapeName: roundRect
+    adjustments: [26000]
+    fill: {type: solid, color: "#6D5EFC29"}
+    border: {style: solid, width: 1, color: "#6D5EFC4D"}
+  - elementId: ic5
+    elementType: icon
+    bounds: [675, 469, 22, 22]
+    iconName: "fas:shield-halved"
+    fill: {type: solid, color: "$accentSoft"}
+  - elementId: ic6-bg
+    elementType: shape
+    bounds: [720, 458, 44, 44]
+    shapeName: roundRect
+    adjustments: [26000]
+    fill: {type: solid, color: "#6D5EFC29"}
+    border: {style: solid, width: 1, color: "#6D5EFC4D"}
+  - elementId: ic6
+    elementType: icon
+    bounds: [731, 469, 22, 22]
+    iconName: "fas:globe"
+    fill: {type: solid, color: "$accentSoft"}
+  - elementId: col2-note
+    elementType: text
+    bounds: [440, 524, 360, 60]
+    content:
+      style: "$note"
+      text: |
+        14 встроенных SVG-иконок вместо эмодзи.
+        Эмодзи из старых theme.json заменяются
+        автоматически, неизвестные значения
+        выводятся текстом.
+
+  # ===== колонка 3: компоненты =====
+  - elementId: col3-title
+    elementType: text
+    bounds: [860, 64, 300, 26]
+    content:
+      fontFamily: Unbounded
+      fontSize: 17
+      color: "$text"
+      wrap: false
+      text: |
+        Компоненты
+
+  - elementId: cp1
+    elementType: shape
+    bounds: [860, 104, 180, 40]
+    shapeName: roundRect
+    adjustments: [22000]
+    fill: {type: solid, color: "$accent"}
+  - elementId: cp1-t
+    elementType: text
+    bounds: [860, 104, 180, 40]
+    content:
+      fontSize: 13
+      bold: true
+      color: "#FFFFFF"
+      align: [center, middle]
+      wrap: false
+      text: |
+        Основная кнопка
+  - elementId: cp2
+    elementType: shape
+    bounds: [1052, 104, 150, 40]
+    shapeName: roundRect
+    adjustments: [22000]
+    fill: {type: solid, color: "#00000000"}
+    border: {style: solid, width: 1, color: "$border"}
+  - elementId: cp2-t
+    elementType: text
+    bounds: [1052, 104, 150, 40]
+    content:
+      fontSize: 13
+      color: "$text"
+      align: [center, middle]
+      wrap: false
+      text: |
+        Вторичная
+
+  - elementId: cp3-label
+    elementType: text
+    bounds: [860, 168, 340, 14]
+    content:
+      fontSize: 10.5
+      color: "$muted"
+      wrap: false
+      text: |
+        Чипы статусов
+  - elementId: cp3
+    elementType: shape
+    bounds: [860, 188, 96, 24]
+    shapeName: roundRect
+    adjustments: [50000]
+    fill: {type: solid, color: "#00000000"}
+    border: {style: solid, width: 1, color: "#35C77B66"}
+  - elementId: cp3-t
+    elementType: text
+    bounds: [860, 188, 96, 24]
+    content:
+      fontSize: 10.5
+      bold: true
+      color: "$success"
+      align: [center, middle]
+      wrap: false
+      text: |
+        Активна
+  - elementId: cp4
+    elementType: shape
+    bounds: [968, 188, 120, 24]
+    shapeName: roundRect
+    adjustments: [50000]
+    fill: {type: solid, color: "#00000000"}
+    border: {style: solid, width: 1, color: "#F0B44C66"}
+  - elementId: cp4-t
+    elementType: text
+    bounds: [968, 188, 120, 24]
+    content:
+      fontSize: 10.5
+      bold: true
+      color: "$warn"
+      align: [center, middle]
+      wrap: false
+      text: |
+        Истекает скоро
+  - elementId: cp5
+    elementType: shape
+    bounds: [1100, 188, 100, 24]
+    shapeName: roundRect
+    adjustments: [50000]
+    fill: {type: solid, color: "#6D5EFC29"}
+  - elementId: cp5-t
+    elementType: text
+    bounds: [1100, 188, 100, 24]
+    content:
+      fontSize: 10.5
+      bold: true
+      color: "$accentSoft"
+      align: [center, middle]
+      wrap: false
+      text: |
+        Пробный
+
+  - elementId: cp6-label
+    elementType: text
+    bounds: [860, 236, 340, 14]
+    content:
+      fontSize: 10.5
+      color: "$muted"
+      wrap: false
+      text: |
+        Строки таблицы с наведением
+  - elementId: tbl-r1
+    elementType: shape
+    bounds: [860, 258, 342, 32]
+    shapeName: rect
+    fill: {type: solid, color: "#00000000"}
+  - elementId: tbl-r1-t
+    elementType: text
+    bounds: [872, 258, 320, 32]
+    content:
+      fontSize: 11.5
+      align: [left, middle]
+      wrap: false
+      text: |
+        <p><span style="color:$muted">Тариф «Сезон»</span></p>
+  - elementId: tbl-r1-v
+    elementType: text
+    bounds: [1050, 258, 140, 32]
+    content:
+      fontSize: 11.5
+      bold: true
+      color: "$text"
+      align: [right, middle]
+      wrap: false
+      text: |
+        449 ₽
+  - elementId: tbl-l1
+    elementType: shape
+    bounds: [860, 290, 342, 1]
+    shapeName: rect
+    fill: {type: solid, color: "$border"}
+  - elementId: tbl-r2
+    elementType: shape
+    bounds: [860, 291, 342, 32]
+    shapeName: rect
+    fill: {type: solid, color: "#6D5EFC14"}
+  - elementId: tbl-r2-t
+    elementType: text
+    bounds: [872, 291, 320, 32]
+    content:
+      fontSize: 11.5
+      align: [left, middle]
+      wrap: false
+      text: |
+        <p><span style="color:$text">Тариф «Полгода»</span></p>
+  - elementId: tbl-r2-v
+    elementType: text
+    bounds: [1050, 291, 140, 32]
+    content:
+      fontSize: 11.5
+      bold: true
+      color: "$text"
+      align: [right, middle]
+      wrap: false
+      text: |
+        799 ₽
+  - elementId: tbl-l2
+    elementType: shape
+    bounds: [860, 323, 342, 1]
+    shapeName: rect
+    fill: {type: solid, color: "$border"}
+  - elementId: tbl-r3-t
+    elementType: text
+    bounds: [872, 324, 320, 32]
+    content:
+      fontSize: 11.5
+      align: [left, middle]
+      wrap: false
+      text: |
+        <p><span style="color:$muted">Тариф «Старт»</span></p>
+  - elementId: tbl-r3-v
+    elementType: text
+    bounds: [1050, 324, 140, 32]
+    content:
+      fontSize: 11.5
+      bold: true
+      color: "$text"
+      align: [right, middle]
+      wrap: false
+      text: |
+        199 ₽
+
+  - elementId: cp7-label
+    elementType: text
+    bounds: [860, 380, 340, 14]
+    content:
+      fontSize: 10.5
+      color: "$muted"
+      wrap: false
+      text: |
+        Фокус и маркер статуса
+  - elementId: cp7-ring
+    elementType: shape
+    bounds: [860, 402, 132, 42]
+    shapeName: roundRect
+    adjustments: [22000]
+    fill: {type: solid, color: "#00000000"}
+    border: {style: solid, width: 2, color: "$accentSoft"}
+  - elementId: cp7-btn
+    elementType: shape
+    bounds: [864, 406, 124, 34]
+    shapeName: roundRect
+    adjustments: [22000]
+    fill: {type: solid, color: "$accent"}
+  - elementId: cp7-btn-t
+    elementType: text
+    bounds: [864, 406, 124, 34]
+    content:
+      fontSize: 11.5
+      bold: true
+      color: "#FFFFFF"
+      align: [center, middle]
+      wrap: false
+      text: |
+        Оплатить
+  - elementId: cp8-pill
+    elementType: shape
+    bounds: [1016, 412, 92, 24]
+    shapeName: roundRect
+    adjustments: [50000]
+    fill: {type: solid, color: "#6D5EFC38"}
+  - elementId: cp8-pill-t
+    elementType: text
+    bounds: [1016, 412, 92, 24]
+    content:
+      fontSize: 10.5
+      bold: true
+      color: "$accentSoft"
+      align: [center, middle]
+      wrap: false
+      text: |
+        активна
+  - elementId: cp8-cap
+    elementType: text
+    bounds: [1118, 412, 100, 24]
+    content:
+      fontSize: 10
+      color: "$muted"
+      align: [left, middle]
+      wrap: false
+      text: |
+        mark в rich
+
+  - elementId: col3-rule
+    elementType: shape
+    bounds: [860, 480, 360, 1]
+    shapeName: rect
+    fill: {type: solid, color: "$border"}
+  - elementId: col3-note
+    elementType: text
+    bounds: [860, 496, 360, 80]
+    content:
+      style: "$note"
+      text: |
+        Одна система для трёх поверхностей: сайт,
+        кабинет и rich-сообщения бота. Темы владельцев
+        (berloga, starter) продолжают работать —
+        переопределяются только значения токенов.

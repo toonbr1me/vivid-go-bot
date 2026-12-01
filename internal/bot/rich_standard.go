@@ -8,6 +8,7 @@ import (
 
 	"github.com/mymmrac/telego"
 	"github.com/toonbr1me/vivid-go-bot/internal/botui/legacy"
+	"github.com/toonbr1me/vivid-go-bot/internal/domain"
 )
 
 // The ordinary interface is a native rich document: a heading, facts table,
@@ -38,7 +39,7 @@ func (b *Bot) standardRichScreen(ctx context.Context, id int64, name string) (st
 			}
 			return "Выключены"
 		}
-		html := "<h3>Уведомления</h3><p>Выберите, о чём напоминать.</p><table compact>" + richFact("Об окончании подписки", label(settings.Expiry))
+		html := "<h2>Уведомления</h2><p>Выберите, о чём напоминать.</p><table compact>" + richFact("Об окончании подписки", label(settings.Expiry))
 		if b.activityNotificationsEnabled() {
 			html += richFact("Об оплате и подключении", label(settings.Activity))
 		}
@@ -102,16 +103,18 @@ func (b *Bot) standardRichHistory(ctx context.Context, id int64) (string, *teleg
 	if err != nil {
 		return "", nil, false
 	}
-	html := "<h3>Покупки</h3>"
+	html := "<h2>Покупки</h2>"
 	rows := [][]telego.InlineKeyboardButton{}
 	if len(orders) == 0 {
 		html += "<p>Здесь появятся ваши покупки и их статусы.</p>"
 	} else {
-		html += "<table compact><tr><th>Покупка</th><th>Статус</th><th align=\"right\">Сумма</th></tr>"
+		html += "<table bordered striped compact><tr><th>Покупка</th><th>Статус</th><th align=\"right\">Сумма</th></tr>"
 		for _, order := range orders {
-			title := orderKindLabel(order.Kind) + " · " + order.CreatedAt.In(b.timezone()).Format("02.01.06")
+			title := orderKindLabel(order.Kind) + " · " + order.CreatedAt.In(b.timezone()).Format("02.01.2006")
 			html += "<tr><td>" + escapeHTML(title) + "</td><td>" + escapeHTML(order.Progress(time.Now()).Label) + "</td><td align=\"right\">" + escapeHTML(priceText(order.Amount, order.Currency)) + "</td></tr>"
-			{
+			// Кнопка проверки нужна только для незавершённых заказов:
+			// стена из десяти «Проверить» под таблицей не помогает читать статусы.
+			if order.Status == domain.OrderPending || order.Status == domain.OrderPaid {
 				rows = append(rows, []telego.InlineKeyboardButton{button("Проверить "+shortID(order.OrderID), "check:"+order.OrderID)})
 			}
 		}

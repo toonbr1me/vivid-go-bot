@@ -1,0 +1,599 @@
+pageType: content
+background:
+  type: solid
+  color: "$bg"
+elements:
+  - elementId: kicker
+    elementType: text
+    bounds: [60, 26, 400, 16]
+    content:
+      style: "$pageKicker"
+      wrap: false
+      text: |
+        02 · САЙТ — ТАРИФЫ И ПОКУПКА
+
+  - elementId: panel
+    elementType: shape
+    bounds: [60, 56, 740, 608]
+    shapeName: roundRect
+    adjustments: [4000]
+    fill: {type: solid, color: "$bg"}
+    border: {style: solid, width: 1, color: "$border"}
+  - elementId: panel-title
+    elementType: text
+    bounds: [92, 76, 400, 26]
+    content:
+      fontSize: 17
+      bold: true
+      color: "$text"
+      wrap: false
+      text: |
+        Тарифы
+  - elementId: panel-sub
+    elementType: text
+    bounds: [560, 80, 216, 18]
+    content:
+      fontSize: 11
+      color: "$muted"
+      align: [right, top]
+      wrap: false
+      text: |
+        Чем дольше — тем дешевле месяц
+
+  # тариф 1
+  - elementId: p1
+    elementType: shape
+    bounds: [92, 116, 216, 272]
+    shapeName: roundRect
+    adjustments: [6000]
+    fill: {type: solid, color: "$surface"}
+    border: {style: solid, width: 1, color: "$border"}
+  - elementId: p1-t
+    elementType: text
+    bounds: [112, 134, 176, 20]
+    content:
+      fontSize: 14
+      bold: true
+      color: "$text"
+      wrap: false
+      text: |
+        Старт
+  - elementId: p1-s
+    elementType: text
+    bounds: [112, 156, 176, 16]
+    content:
+      fontSize: 10.5
+      color: "$muted"
+      wrap: false
+      text: |
+        30 дней доступа
+  - elementId: p1-price
+    elementType: text
+    bounds: [112, 182, 176, 28]
+    content:
+      fontFamily: Unbounded
+      fontSize: 19
+      color: "$text"
+      wrap: false
+      text: |
+        199 ₽
+  - elementId: p1-m
+    elementType: text
+    bounds: [112, 212, 176, 14]
+    content:
+      fontSize: 10
+      color: "$muted"
+      wrap: false
+      text: |
+        199 ₽ в месяц
+  - elementId: p1-list
+    elementType: text
+    bounds: [112, 240, 180, 74]
+    content:
+      fontSize: 10.5
+      color: "$muted"
+      lineHeight: 1.8
+      text: |
+        <p><span style="color:$success">✓</span> 2 устройства</p>
+        <p><span style="color:$success">✓</span> Безлимитный трафик</p>
+        <p><span style="color:$success">✓</span> Помощь в подключении</p>
+  - elementId: p1-btn
+    elementType: shape
+    bounds: [112, 336, 176, 34]
+    shapeName: roundRect
+    adjustments: [22000]
+    fill: {type: solid, color: "$surfaceAlt"}
+  - elementId: p1-btn-t
+    elementType: text
+    bounds: [112, 336, 176, 34]
+    content:
+      fontSize: 11.5
+      bold: true
+      color: "$text"
+      align: [center, middle]
+      wrap: false
+      text: |
+        Выбрать
+
+  # тариф 2 — выгодный
+  - elementId: p2
+    elementType: shape
+    bounds: [324, 116, 216, 272]
+    shapeName: roundRect
+    adjustments: [6000]
+    fill: {type: solid, color: "$surface"}
+    border: {style: solid, width: 1.5, color: "$accent"}
+  - elementId: p2-badge
+    elementType: shape
+    bounds: [357, 104, 150, 22]
+    shapeName: roundRect
+    adjustments: [50000]
+    fill: {type: solid, color: "$accent"}
+  - elementId: p2-badge-t
+    elementType: text
+    bounds: [357, 104, 150, 22]
+    content:
+      fontSize: 9
+      bold: true
+      letterSpacing: 1
+      color: "#FFFFFF"
+      align: [center, middle]
+      wrap: false
+      text: |
+        ВЫГОДНЕЕ ВСЕГО
+  - elementId: p2-t
+    elementType: text
+    bounds: [344, 134, 176, 20]
+    content:
+      fontSize: 14
+      bold: true
+      color: "$text"
+      wrap: false
+      text: |
+        Сезон
+  - elementId: p2-s
+    elementType: text
+    bounds: [344, 156, 176, 16]
+    content:
+      fontSize: 10.5
+      color: "$muted"
+      wrap: false
+      text: |
+        90 дней доступа
+  - elementId: p2-price
+    elementType: text
+    bounds: [344, 182, 176, 28]
+    content:
+      fontFamily: Unbounded
+      fontSize: 19
+      color: "$text"
+      wrap: false
+      text: |
+        449 ₽
+  - elementId: p2-m
+    elementType: text
+    bounds: [344, 212, 176, 14]
+    content:
+      fontSize: 10
+      color: "$muted"
+      wrap: false
+      text: |
+        150 ₽ в месяц
+  - elementId: p2-list
+    elementType: text
+    bounds: [344, 240, 180, 74]
+    content:
+      fontSize: 10.5
+      color: "$muted"
+      lineHeight: 1.8
+      text: |
+        <p><span style="color:$success">✓</span> 3 устройства</p>
+        <p><span style="color:$success">✓</span> Безлимитный трафик</p>
+        <p><span style="color:$success">✓</span> Помощь в подключении</p>
+  - elementId: p2-btn
+    elementType: shape
+    bounds: [344, 336, 176, 34]
+    shapeName: roundRect
+    adjustments: [22000]
+    fill: {type: solid, color: "$accent"}
+  - elementId: p2-btn-t
+    elementType: text
+    bounds: [344, 336, 176, 34]
+    content:
+      fontSize: 11.5
+      bold: true
+      color: "#FFFFFF"
+      align: [center, middle]
+      wrap: false
+      text: |
+        Выбрать
+
+  # тариф 3
+  - elementId: p3
+    elementType: shape
+    bounds: [556, 116, 216, 272]
+    shapeName: roundRect
+    adjustments: [6000]
+    fill: {type: solid, color: "$surface"}
+    border: {style: solid, width: 1, color: "$border"}
+  - elementId: p3-t
+    elementType: text
+    bounds: [576, 134, 176, 20]
+    content:
+      fontSize: 14
+      bold: true
+      color: "$text"
+      wrap: false
+      text: |
+        Полгода
+  - elementId: p3-s
+    elementType: text
+    bounds: [576, 156, 176, 16]
+    content:
+      fontSize: 10.5
+      color: "$muted"
+      wrap: false
+      text: |
+        180 дней доступа
+  - elementId: p3-price
+    elementType: text
+    bounds: [576, 182, 176, 28]
+    content:
+      fontFamily: Unbounded
+      fontSize: 19
+      color: "$text"
+      wrap: false
+      text: |
+        799 ₽
+  - elementId: p3-m
+    elementType: text
+    bounds: [576, 212, 176, 14]
+    content:
+      fontSize: 10
+      color: "$muted"
+      wrap: false
+      text: |
+        133 ₽ в месяц
+  - elementId: p3-list
+    elementType: text
+    bounds: [576, 240, 180, 74]
+    content:
+      fontSize: 10.5
+      color: "$muted"
+      lineHeight: 1.8
+      text: |
+        <p><span style="color:$success">✓</span> 5 устройств</p>
+        <p><span style="color:$success">✓</span> Безлимитный трафик</p>
+        <p><span style="color:$success">✓</span> Помощь в подключении</p>
+  - elementId: p3-btn
+    elementType: shape
+    bounds: [576, 336, 176, 34]
+    shapeName: roundRect
+    adjustments: [22000]
+    fill: {type: solid, color: "$surfaceAlt"}
+  - elementId: p3-btn-t
+    elementType: text
+    bounds: [576, 336, 176, 34]
+    content:
+      fontSize: 11.5
+      bold: true
+      color: "$text"
+      align: [center, middle]
+      wrap: false
+      text: |
+        Выбрать
+
+  # строка чипов статусов
+  - elementId: chips-label
+    elementType: text
+    bounds: [92, 420, 300, 16]
+    content:
+      fontSize: 11
+      color: "$muted"
+      wrap: false
+      text: |
+        Семантика статусов
+  - elementId: chip1
+    elementType: shape
+    bounds: [92, 444, 96, 24]
+    shapeName: roundRect
+    adjustments: [50000]
+    fill: {type: solid, color: "#00000000"}
+    border: {style: solid, width: 1, color: "#35C77B66"}
+  - elementId: chip1-t
+    elementType: text
+    bounds: [92, 444, 96, 24]
+    content:
+      fontSize: 10.5
+      bold: true
+      color: "$success"
+      align: [center, middle]
+      wrap: false
+      text: |
+        Активна
+  - elementId: chip2
+    elementType: shape
+    bounds: [200, 444, 150, 24]
+    shapeName: roundRect
+    adjustments: [50000]
+    fill: {type: solid, color: "#00000000"}
+    border: {style: solid, width: 1, color: "#F0B44C66"}
+  - elementId: chip2-t
+    elementType: text
+    bounds: [200, 444, 150, 24]
+    content:
+      fontSize: 10.5
+      bold: true
+      color: "$warn"
+      align: [center, middle]
+      wrap: false
+      text: |
+        Истекает через 3 дня
+  - elementId: chip3
+    elementType: shape
+    bounds: [362, 444, 96, 24]
+    shapeName: roundRect
+    adjustments: [50000]
+    fill: {type: solid, color: "#00000000"}
+    border: {style: solid, width: 1, color: "#FF6B6B66"}
+  - elementId: chip3-t
+    elementType: text
+    bounds: [362, 444, 96, 24]
+    content:
+      fontSize: 10.5
+      bold: true
+      color: "$danger"
+      align: [center, middle]
+      wrap: false
+      text: |
+        Отклонён
+  - elementId: chip4
+    elementType: shape
+    bounds: [470, 444, 96, 24]
+    shapeName: roundRect
+    adjustments: [50000]
+    fill: {type: solid, color: "#6D5EFC29"}
+  - elementId: chip4-t
+    elementType: text
+    bounds: [470, 444, 96, 24]
+    content:
+      fontSize: 10.5
+      bold: true
+      color: "$accentSoft"
+      align: [center, middle]
+      wrap: false
+      text: |
+        Пробный
+
+  # выбор тарифа: радио-карточки
+  - elementId: radio-label
+    elementType: text
+    bounds: [92, 496, 300, 16]
+    content:
+      fontSize: 11
+      color: "$muted"
+      wrap: false
+      text: |
+        Выбор на странице покупки
+  - elementId: r1
+    elementType: shape
+    bounds: [92, 520, 330, 56]
+    shapeName: roundRect
+    adjustments: [12000]
+    fill: {type: solid, color: "$surface"}
+    border: {style: solid, width: 1.5, color: "$accent"}
+  - elementId: r1-dot
+    elementType: shape
+    bounds: [110, 540, 16, 16]
+    shapeName: ellipse
+    fill: {type: solid, color: "$accent"}
+  - elementId: r1-dot-in
+    elementType: shape
+    bounds: [114, 544, 8, 8]
+    shapeName: ellipse
+    fill: {type: solid, color: "#FFFFFF"}
+  - elementId: r1-t
+    elementType: text
+    bounds: [140, 532, 200, 18]
+    content:
+      fontSize: 12.5
+      bold: true
+      color: "$text"
+      wrap: false
+      text: |
+        Сезон · 90 дней
+  - elementId: r1-s
+    elementType: text
+    bounds: [140, 552, 200, 14]
+    content:
+      fontSize: 10
+      color: "$muted"
+      wrap: false
+      text: |
+        150 ₽ в месяц
+  - elementId: r1-price
+    elementType: text
+    bounds: [290, 536, 116, 24]
+    content:
+      fontFamily: Unbounded
+      fontSize: 15
+      color: "$text"
+      align: [right, top]
+      wrap: false
+      text: |
+        449 ₽
+  - elementId: r2
+    elementType: shape
+    bounds: [438, 520, 330, 56]
+    shapeName: roundRect
+    adjustments: [12000]
+    fill: {type: solid, color: "$surface"}
+    border: {style: solid, width: 1, color: "$border"}
+  - elementId: r2-dot
+    elementType: shape
+    bounds: [456, 540, 16, 16]
+    shapeName: ellipse
+    fill: {type: solid, color: "#00000000"}
+    border: {style: solid, width: 1.5, color: "$border"}
+  - elementId: r2-t
+    elementType: text
+    bounds: [486, 532, 200, 18]
+    content:
+      fontSize: 12.5
+      bold: true
+      color: "$text"
+      wrap: false
+      text: |
+        Старт · 30 дней
+  - elementId: r2-s
+    elementType: text
+    bounds: [486, 552, 200, 14]
+    content:
+      fontSize: 10
+      color: "$muted"
+      wrap: false
+      text: |
+        199 ₽ в месяц
+  - elementId: r2-price
+    elementType: text
+    bounds: [636, 536, 116, 24]
+    content:
+      fontFamily: Unbounded
+      fontSize: 15
+      color: "$text"
+      align: [right, top]
+      wrap: false
+      text: |
+        199 ₽
+
+  # фокус-кольцо
+  - elementId: focus-label
+    elementType: text
+    bounds: [92, 600, 300, 16]
+    content:
+      fontSize: 11
+      color: "$muted"
+      wrap: false
+      text: |
+        Фокус с клавиатуры
+  - elementId: focus-ring
+    elementType: shape
+    bounds: [92, 622, 160, 42]
+    shapeName: roundRect
+    adjustments: [22000]
+    fill: {type: solid, color: "#00000000"}
+    border: {style: solid, width: 2, color: "$accentSoft"}
+  - elementId: focus-btn
+    elementType: shape
+    bounds: [96, 626, 152, 34]
+    shapeName: roundRect
+    adjustments: [22000]
+    fill: {type: solid, color: "$accent"}
+  - elementId: focus-btn-t
+    elementType: text
+    bounds: [96, 626, 152, 34]
+    content:
+      fontSize: 11.5
+      bold: true
+      color: "#FFFFFF"
+      align: [center, middle]
+      wrap: false
+      text: |
+        Оплатить 449 ₽
+
+  # ===== правая колонка =====
+  - elementId: side-title
+    elementType: text
+    bounds: [840, 96, 380, 30]
+    content:
+      fontFamily: Unbounded
+      fontSize: 20
+      color: "$text"
+      wrap: false
+      text: |
+        Решения
+  - elementId: s1-icon
+    elementType: icon
+    bounds: [842, 156, 16, 16]
+    iconName: "fas:check"
+    fill: {type: solid, color: "$success"}
+  - elementId: s1
+    elementType: text
+    bounds: [870, 152, 350, 44]
+    content:
+      fontSize: 13
+      lineHeight: 1.4
+      text: |
+        <p><strong>Цена display-шрифтом</strong></p>
+        <p><span style="color:$muted">сумма — первое, что видит покупатель</span></p>
+  - elementId: s2-icon
+    elementType: icon
+    bounds: [842, 220, 16, 16]
+    iconName: "fas:check"
+    fill: {type: solid, color: "$success"}
+  - elementId: s2
+    elementType: text
+    bounds: [870, 216, 350, 44]
+    content:
+      fontSize: 13
+      lineHeight: 1.4
+      text: |
+        <p><strong>Выгодный тариф без крика</strong></p>
+        <p><span style="color:$muted">сплошной бейдж и рамка вместо свечения</span></p>
+  - elementId: s3-icon
+    elementType: icon
+    bounds: [842, 284, 16, 16]
+    iconName: "fas:check"
+    fill: {type: solid, color: "$success"}
+  - elementId: s3
+    elementType: text
+    bounds: [870, 280, 350, 44]
+    content:
+      fontSize: 13
+      lineHeight: 1.4
+      text: |
+        <p><strong>Статусы из токенов</strong></p>
+        <p><span style="color:$muted">success / warn / danger / info меняются темой</span></p>
+  - elementId: s4-icon
+    elementType: icon
+    bounds: [842, 348, 16, 16]
+    iconName: "fas:check"
+    fill: {type: solid, color: "$success"}
+  - elementId: s4
+    elementType: text
+    bounds: [870, 344, 350, 44]
+    content:
+      fontSize: 13
+      lineHeight: 1.4
+      text: |
+        <p><strong>Выбор — карточкой, не списком</strong></p>
+        <p><span style="color:$muted">радио-карточка крупнее, цена справа</span></p>
+  - elementId: s5-icon
+    elementType: icon
+    bounds: [842, 412, 16, 16]
+    iconName: "fas:check"
+    fill: {type: solid, color: "$success"}
+  - elementId: s5
+    elementType: text
+    bounds: [870, 408, 350, 44]
+    content:
+      fontSize: 13
+      lineHeight: 1.4
+      text: |
+        <p><strong>Фокус всегда виден</strong></p>
+        <p><span style="color:$muted">кольцо 2px в цвете акцента, offset 2px</span></p>
+
+  - elementId: side-rule
+    elementType: shape
+    bounds: [840, 480, 380, 1]
+    shapeName: rect
+    fill: {type: solid, color: "$border"}
+  - elementId: side-note
+    elementType: text
+    bounds: [840, 496, 380, 60]
+    content:
+      style: "$note"
+      text: |
+        Те же токены работают в кабинете и на экранах
+        оплаты: таблицы получили подсветку строк,
+        формы — единые состояния фокуса.

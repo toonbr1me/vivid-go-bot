@@ -42,8 +42,6 @@ type Texts struct {
 // Отдельная группа нужна белому лейблу: заголовки колонок и служебные
 // строки видны в чате, и их тоже должно быть можно переписать в bot.json.
 type RichTexts struct {
-	Parameter    string `json:"parameter"`
-	Value        string `json:"value"`
 	Status       string `json:"status"`
 	Subscription string `json:"subscription"`
 	Until        string `json:"until"`
@@ -71,6 +69,8 @@ type RichTexts struct {
 	HintNone     string `json:"hint_none"`
 	Forever      string `json:"forever"`
 	Expired      string `json:"expired"`
+	// BestValue — маркер самого выгодного тарифа в таблице цен.
+	BestValue string `json:"best_value"`
 }
 
 // PersonaTexts — характер бота: маскот и приветствия по времени суток.

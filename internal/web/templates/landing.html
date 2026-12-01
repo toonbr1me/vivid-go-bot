@@ -19,19 +19,27 @@
     </div>
     {{if .Note}}<p class="hero-note">{{.Note}}</p>{{end}}
   </div>
+  {{if .ImageURL}}
+  <figure class="hero-media">
+    <img src="{{.ImageURL}}" alt="{{if .ImageAlt}}{{.ImageAlt}}{{else}}{{.Title}}{{end}}" loading="eager">
+    {{if $.Data.StarterPrice}}<figcaption class="hero-media-price">от <strong>{{money $.Data.StarterPrice}}</strong> · оплата картой, СБП и звёздами</figcaption>{{end}}
+  </figure>
+  {{else}}
   <div class="hero-card">
     <div class="hero-card-head">
-      <span class="dot"></span>
+      <span class="dot" role="presentation"></span>
       <span>Доступ активен</span>
     </div>
     <div class="hero-card-body">
-      <div class="metric"><span>Скорость</span><strong>до 1 Гбит/с</strong></div>
+      {{if .Items}}{{range .Items}}<div class="metric"><span>{{.Title}}</span><strong>{{.Text}}</strong></div>{{end}}
+      {{else}}<div class="metric"><span>Скорость</span><strong>до 1 Гбит/с</strong></div>
       <div class="metric"><span>Протокол</span><strong>VLESS / Reality</strong></div>
       <div class="metric"><span>Устройства</span><strong>по тарифу</strong></div>
-      <div class="metric"><span>Подключение</span><strong>1 ссылка</strong></div>
+      <div class="metric"><span>Подключение</span><strong>1 ссылка</strong></div>{{end}}
     </div>
     {{if $.Data.StarterPrice}}<div class="hero-card-foot">от <strong>{{money $.Data.StarterPrice}}</strong> · оплата картой, СБП и звёздами</div>{{end}}
   </div>
+  {{end}}
 </section>
 {{end}}
 
@@ -44,7 +52,7 @@
   <div class="features">
     {{range .Items}}
     <article class="feature">
-      <span class="feature-icon">{{.Icon}}</span>
+      <span class="feature-icon">{{iconSVG .Icon}}</span>
       <h3>{{.Title}}</h3>
       <p>{{.Text}}</p>
     </article>

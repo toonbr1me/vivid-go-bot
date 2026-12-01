@@ -33,7 +33,7 @@ func TestBerlogaLegacyUsesBrandedRichMainAndSubscription(t *testing.T) {
 			}
 			b.showCommandScreen(context.Background(), telego.ChatID{ID: 7}, name, 7)
 			html := request.RichMessage.HTML
-			want := []string{"🐻", "<table bordered striped compact>", "<tg-button-row>", "автосписаний"}
+			want := []string{"🐻", "<table compact>", "<tg-button-row>", "автосписаний"}
 			if screen == "main" {
 				want = append(want, "Берлога", "Укрытие до", "nav:subscription", "nav:support")
 			}

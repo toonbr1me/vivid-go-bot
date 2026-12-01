@@ -169,7 +169,7 @@ func (b *Bot) richMain(ctx context.Context, tgID int64) (string, *telego.InlineK
 		heading = mascot + " " + heading
 	}
 	var out strings.Builder
-	out.WriteString("<h3>" + escapeHTML(heading) + "</h3>")
+	out.WriteString("<h2>" + escapeHTML(heading) + "</h2>")
 
 	greeting := b.greeting()
 	name := ""
@@ -193,8 +193,8 @@ func (b *Bot) richMain(ctx context.Context, tgID int64) (string, *telego.InlineK
 	if status == "NONE" && strings.TrimSpace(b.texts.Main.Lead) != "" {
 		out.WriteString("<p>" + b.text(b.texts.Main.Lead, nil) + "</p>")
 	}
-	out.WriteString("<table bordered striped compact>")
-	out.WriteString("<tr><td>" + escapeHTML(b.texts.Rich.Subscription) + "</td><td align=\"right\"><b>" + escapeHTML(b.richStatus(access, status)) + "</b></td></tr>")
+	out.WriteString("<table compact>")
+	out.WriteString("<tr><td>" + escapeHTML(b.texts.Rich.Subscription) + "</td><td align=\"right\">" + richStatusMark(b.richStatus(access, status), status) + "</td></tr>")
 	if status == "NONE" {
 		out.WriteString("<tr><td>" + escapeHTML(b.texts.Rich.PaymentLabel) + "</td><td align=\"right\">" + escapeHTML(b.texts.Rich.PaymentOnce) + "</td></tr>")
 	} else {
@@ -228,16 +228,18 @@ func (b *Bot) richMain(ctx context.Context, tgID int64) (string, *telego.InlineK
 		})
 		out.WriteString("\n<blockquote>" + trial + "</blockquote>")
 	}
-	if status != "UNKNOWN" && b.texts.Rich.AutoRenewNo != "" {
-		out.WriteString("\n<footer>" + escapeHTML(b.customerRecurringFooter(ctx, subject)) + "</footer>")
-	}
 	kb := b.mainKeyboard(status, trialAvailable)
 	if guidance, e := b.pay.CustomerGuidance(ctx, subject, access, "bot"); e == nil && (status != "UNKNOWN" || guidance.Action == "order") {
-		out.WriteString("<p>" + escapeHTML(guidance.Detail) + "</p>")
+		out.WriteString("\n<p>" + escapeHTML(guidance.Detail) + "</p>")
 		action := customerGuidanceAction(guidance)
 		if action != "" {
 			kb = primaryCustomerAction(kb, guidance.Label, action)
 		}
+	}
+	// Footer — всегда последним: служебная строка не должна отделять
+	// подсказку от её кнопки.
+	if status != "UNKNOWN" && b.texts.Rich.AutoRenewNo != "" {
+		out.WriteString("\n<footer>" + escapeHTML(b.customerRecurringFooter(ctx, subject)) + "</footer>")
 	}
 	_ = b.db.RecordJourney(ctx, subject.ID, "subscription_viewed", "bot", "")
 	return out.String(), kb, true
@@ -302,10 +304,9 @@ func (b *Bot) richSubscription(ctx context.Context, tgID int64) (string, *telego
 	}
 
 	var out strings.Builder
-	out.WriteString("<h3>" + escapeHTML(plainLine(b.texts.Subscription.Title)) + "</h3>")
-	out.WriteString("<table bordered striped compact>")
-	out.WriteString("<tr><th>" + escapeHTML(b.texts.Rich.Parameter) + "</th><th align=\"right\">" + escapeHTML(b.texts.Rich.Value) + "</th></tr>")
-	out.WriteString("<tr><td>" + escapeHTML(b.texts.Rich.Status) + "</td><td align=\"right\"><b>" + escapeHTML(b.richStatus(access, status)) + "</b></td></tr>")
+	out.WriteString("<h2>" + escapeHTML(plainLine(b.texts.Subscription.Title)) + "</h2>")
+	out.WriteString("<table compact>")
+	out.WriteString("<tr><td>" + escapeHTML(b.texts.Rich.Status) + "</td><td align=\"right\">" + richStatusMark(b.richStatus(access, status), status) + "</td></tr>")
 	if access.ExpireAt != nil {
 		out.WriteString("<tr><td>" + escapeHTML(b.texts.Rich.Until) + "</td><td align=\"right\">" + escapeHTML(b.richExpire(access.ExpireAt)) + "</td></tr>")
 	}
@@ -323,9 +324,10 @@ func (b *Bot) richSubscription(ctx context.Context, tgID int64) (string, *telego
 		out.WriteString("</p>")
 	}
 	// Ссылка в тексте — запасной путь: кнопку Happ Telegram может не принять,
-	// если адрес сайта не https, а подключиться всё равно надо.
+	// если адрес сайта не https, а подключиться всё равно надо. Прячем её под
+	// спойлер: длинная ссылка не должна занимать половину карточки.
 	if access.URL != "" {
-		out.WriteString("\n<p><code>" + escapeHTML(access.URL) + "</code></p>")
+		out.WriteString("\n<p><tg-spoiler><code>" + escapeHTML(access.URL) + "</code></tg-spoiler></p>")
 	}
 	if panelErr != nil {
 		out.WriteString("\n<p>" + escapeHTML(plainLine(b.texts.Subscription.PanelPart)) + "</p>")
@@ -361,7 +363,7 @@ func (b *Bot) richBuy(ctx context.Context, tgID int64) (string, *telego.InlineKe
 
 	best := domain.BestPriceIDs(planList(quotes))
 	var out strings.Builder
-	out.WriteString("<h3>" + escapeHTML(plainLine(b.texts.Buy.Title)) + "</h3>")
+	out.WriteString("<h2>" + escapeHTML(plainLine(b.texts.Buy.Title)) + "</h2>")
 	if promo := b.currentPromo(tgID); promo != "" {
 		out.WriteString("<p>" + b.text(b.texts.Buy.Promo, map[string]any{"Promo": escapeHTML(promo)}) + "</p>")
 	}
@@ -371,7 +373,7 @@ func (b *Bot) richBuy(ctx context.Context, tgID int64) (string, *telego.InlineKe
 	for _, quote := range quotes {
 		title := escapeHTML(quote.Plan.Title)
 		if best[quote.Plan.ID] {
-			title += " 🔥"
+			title += " <mark>" + escapeHTML(b.texts.Rich.BestValue) + "</mark>"
 		}
 		price := "<b>" + escapeHTML(priceText(quote.Amount, b.cfg.Current().Currency)) + "</b>"
 		if quote.Amount < quote.Price {
@@ -434,8 +436,8 @@ func (b *Bot) richDevices(ctx context.Context, tgID int64) (string, *telego.Inli
 	connected := len(access.Devices)
 
 	var out strings.Builder
-	out.WriteString("<h3>" + escapeHTML(plainLine(b.texts.Devices.Title)) + "</h3>")
-	out.WriteString("<table bordered striped compact>")
+	out.WriteString("<h2>" + escapeHTML(plainLine(b.texts.Devices.Title)) + "</h2>")
+	out.WriteString("<table compact>")
 	if limit > 0 {
 		out.WriteString("<tr><td>" + escapeHTML(b.texts.Rich.Devices) + "</td><td align=\"right\">" + escapeHTML(fmt.Sprintf("%d / %d", connected, limit)) + "</td></tr>")
 	} else {
@@ -526,6 +528,16 @@ func (b *Bot) richDevices(ctx context.Context, tgID int64) (string, *telego.Inli
 // ---------------------------------------------------------------------------
 // Мелкие подписи
 // ---------------------------------------------------------------------------
+
+// richStatusMark выделяет активное состояние маркером: в таблице фактов
+// статус — главная ячейка, она должна читаться первой.
+func richStatusMark(text, status string) string {
+	escaped := escapeHTML(text)
+	if status == "ACTIVE" {
+		return "<mark>" + escaped + "</mark>"
+	}
+	return "<b>" + escaped + "</b>"
+}
 
 // richStatus — короткая подпись состояния для ячейки таблицы.
 func (b *Bot) richStatus(access domain.Access, status string) string {

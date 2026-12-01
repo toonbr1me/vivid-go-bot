@@ -29,7 +29,7 @@ func screenRichHTML(source string) string {
 			first, rest, _ := strings.Cut(paragraph, "\n")
 			first = strings.TrimLeftFunc(first, func(r rune) bool { return r != '<' && (unicode.IsSymbol(r) || unicode.IsSpace(r) || r == 0xFE0F) })
 			if match := screenTitleRE.FindStringSubmatch(first); match != nil {
-				out.WriteString("<h3>" + match[1] + "</h3>")
+				out.WriteString("<h2>" + match[1] + "</h2>")
 				if rest != "" {
 					out.WriteString("<p>" + strings.ReplaceAll(rest, "\n", "<br/>") + "</p>")
 				}

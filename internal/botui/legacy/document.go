@@ -23,9 +23,9 @@ func Fact(label, value string) string {
 func Document(p Page) string {
 
 	var out strings.Builder
-	out.WriteString("<h3>" + html.EscapeString(p.Title) + "</h3>")
+	out.WriteString("<h2>" + html.EscapeString(p.Title) + "</h2>")
 	if p.Status != "" {
-		out.WriteString("<p><b>" + html.EscapeString(p.Status) + "</b></p>")
+		out.WriteString("<p><mark>" + html.EscapeString(p.Status) + "</mark></p>")
 	}
 	if p.Step > 0 {
 		out.WriteString(fmt.Sprintf("<p>Шаг %d из 2</p>", p.Step))

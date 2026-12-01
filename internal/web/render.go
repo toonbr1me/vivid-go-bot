@@ -169,21 +169,25 @@ func defaultTheme() theme {
 			{Q: "Что если оплата прошла, а доступ не появился?", A: "Откройте кабинет: выдача обычно занимает несколько секунд. Если статус заказа всё ещё «ждёт», нажмите «Проверить» или напишите в поддержку."},
 		},
 		FooterNote: "Сервис для доступа к открытым ресурсам. Используйте с соблюдением законодательства вашей страны.",
+		FontCSS:    "https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap",
 		Colors: map[string]string{
-			"bg":          "#0a0d16",
-			"surface":     "#111624",
-			"surface-alt": "#1a2033",
-			"text":        "#eef1ff",
-			"muted":       "#96a0b5",
-			"accent":      "#6d5efc",
-			"accent-soft": "#8f84ff",
-			"accent-text": "#ffffff",
-			"border":      "#242c42",
-			"success":     "#35c77b",
-			"danger":      "#ff6b6b",
-			"radius":      "18px",
-			"max-width":   "1120px",
-			"font":        "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+			"bg":           "#0a0d16",
+			"surface":      "#111624",
+			"surface-alt":  "#1a2033",
+			"text":         "#eef1ff",
+			"muted":        "#96a0b5",
+			"accent":       "#6d5efc",
+			"accent-soft":  "#8f84ff",
+			"accent-text":  "#ffffff",
+			"border":       "#242c42",
+			"success":      "#35c77b",
+			"danger":       "#ff6b6b",
+			"warn":         "#f0b44c",
+			"info":         "#5ea8ff",
+			"radius":       "18px",
+			"max-width":    "1120px",
+			"font":         "'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+			"font-display": "'Unbounded', 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
 		},
 	}
 }
@@ -249,6 +253,14 @@ func buildBlocks(th theme) []Block {
 			Type: "hero", Title: th.HeroTitle, Text: th.HeroText, Note: th.HeroNote,
 			Icon:  th.Tagline,
 			Links: []BlockLink{{Label: th.HeroCTA, Href: "/buy", Style: "primary"}},
+			// Метрики карточки справа: владелец может переопределить их
+			// через items hero-блока в theme.json (title — подпись, text — значение).
+			Items: []BlockItem{
+				{Title: "Скорость", Text: "до 1 Гбит/с"},
+				{Title: "Протокол", Text: "VLESS / Reality"},
+				{Title: "Устройства", Text: "по тарифу"},
+				{Title: "Подключение", Text: "1 ссылка"},
+			},
 		},
 		{
 			Type: "features", Title: "Почему сюда возвращаются",
@@ -646,6 +658,7 @@ func templateFuncs() template.FuncMap {
 		"monthly":  monthlyPrice,
 		"perMonth": perMonth,
 		"initials": initials,
+		"iconSVG":  iconSVG,
 		"reward": func(rewardType string, rewardValue domain.Money) string {
 			return domain.RewardValueText(rewardType, rewardValue)
 		},

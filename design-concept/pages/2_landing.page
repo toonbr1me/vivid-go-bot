@@ -1,0 +1,566 @@
+pageType: content
+background:
+  type: solid
+  color: "$bg"
+elements:
+  - elementId: kicker
+    elementType: text
+    bounds: [60, 26, 400, 16]
+    content:
+      style: "$pageKicker"
+      wrap: false
+      text: |
+        01 · САЙТ — ЛЕНДИНГ
+
+  # ===== макет страницы =====
+  - elementId: frame
+    elementType: shape
+    bounds: [60, 56, 740, 608]
+    shapeName: roundRect
+    adjustments: [4000]
+    fill: {type: solid, color: "$bg"}
+    border: {style: solid, width: 1, color: "$border"}
+  - elementId: frame-bar
+    elementType: shape
+    bounds: [60, 56, 740, 36]
+    shapeName: roundRect
+    adjustments: [4000]
+    fill: {type: solid, color: "$surface"}
+    border: {style: solid, width: 1, color: "$border"}
+  - elementId: dot1
+    elementType: shape
+    bounds: [78, 69, 9, 9]
+    shapeName: ellipse
+    fill: {type: solid, color: "$danger"}
+  - elementId: dot2
+    elementType: shape
+    bounds: [94, 69, 9, 9]
+    shapeName: ellipse
+    fill: {type: solid, color: "$warn"}
+  - elementId: dot3
+    elementType: shape
+    bounds: [110, 69, 9, 9]
+    shapeName: ellipse
+    fill: {type: solid, color: "$success"}
+  - elementId: url-pill
+    elementType: shape
+    bounds: [300, 64, 260, 20]
+    shapeName: roundRect
+    adjustments: [50000]
+    fill: {type: solid, color: "$surfaceAlt"}
+  - elementId: url-text
+    elementType: text
+    bounds: [300, 64, 260, 20]
+    content:
+      fontSize: 10
+      color: "$muted"
+      align: [center, middle]
+      wrap: false
+      text: |
+        vivid.example.com
+
+  # шапка
+  - elementId: hd-mark
+    elementType: shape
+    bounds: [84, 110, 26, 26]
+    shapeName: roundRect
+    adjustments: [28000]
+    fill: {type: solid, color: "$accent"}
+  - elementId: hd-mark-v
+    elementType: text
+    bounds: [84, 110, 26, 26]
+    content:
+      fontFamily: Unbounded
+      fontSize: 12
+      bold: true
+      color: "#FFFFFF"
+      align: [center, middle]
+      wrap: false
+      text: |
+        V
+  - elementId: hd-brand
+    elementType: text
+    bounds: [118, 110, 80, 26]
+    content:
+      fontFamily: Unbounded
+      fontSize: 13
+      color: "$text"
+      align: [left, middle]
+      wrap: false
+      text: |
+        Vivid
+  - elementId: hd-nav
+    elementType: text
+    bounds: [220, 110, 320, 26]
+    content:
+      fontSize: 11.5
+      color: "$muted"
+      align: [left, middle]
+      wrap: false
+      text: |
+        Тарифы    Подключение    Поддержка
+  - elementId: hd-login
+    elementType: shape
+    bounds: [706, 108, 70, 30]
+    shapeName: roundRect
+    adjustments: [22000]
+    fill: {type: solid, color: "$accent"}
+  - elementId: hd-login-t
+    elementType: text
+    bounds: [706, 108, 70, 30]
+    content:
+      fontSize: 11.5
+      bold: true
+      color: "#FFFFFF"
+      align: [center, middle]
+      wrap: false
+      text: |
+        Войти
+  - elementId: hd-rule
+    elementType: shape
+    bounds: [60, 152, 740, 1]
+    shapeName: rect
+    fill: {type: solid, color: "$border"}
+
+  # hero: левая колонка
+  - elementId: eyebrow
+    elementType: shape
+    bounds: [92, 182, 176, 26]
+    shapeName: roundRect
+    adjustments: [50000]
+    fill: {type: solid, color: "#6D5EFC14"}
+    border: {style: solid, width: 1, color: "#6D5EFC59"}
+  - elementId: eyebrow-t
+    elementType: text
+    bounds: [92, 182, 176, 26]
+    content:
+      fontSize: 9.5
+      bold: true
+      color: "$accentSoft"
+      letterSpacing: 2
+      align: [center, middle]
+      wrap: false
+      text: |
+        ДОСТУП БЕЗ ГРАНИЦ
+  - elementId: h1
+    elementType: text
+    bounds: [92, 222, 380, 66]
+    content:
+      fontFamily: Unbounded
+      fontSize: 22
+      color: "$text"
+      lineHeight: 1.3
+      text: |
+        Интернет, который
+        не мешает жить
+  - elementId: lead
+    elementType: text
+    bounds: [92, 298, 370, 42]
+    content:
+      fontSize: 12
+      color: "$muted"
+      lineHeight: 1.5
+      text: |
+        Стабильное соединение на телефоне и компьютере,
+        понятные тарифы и поддержка, которая отвечает по-человечески.
+  - elementId: btn-primary
+    elementType: shape
+    bounds: [92, 358, 142, 38]
+    shapeName: roundRect
+    adjustments: [22000]
+    fill: {type: solid, color: "$accent"}
+  - elementId: btn-primary-t
+    elementType: text
+    bounds: [92, 358, 142, 38]
+    content:
+      fontSize: 12
+      bold: true
+      color: "#FFFFFF"
+      align: [center, middle]
+      wrap: false
+      text: |
+        Выбрать тариф
+  - elementId: btn-ghost
+    elementType: shape
+    bounds: [244, 358, 176, 38]
+    shapeName: roundRect
+    adjustments: [22000]
+    fill: {type: solid, color: "#00000000"}
+    border: {style: solid, width: 1, color: "$border"}
+  - elementId: btn-ghost-t
+    elementType: text
+    bounds: [244, 358, 176, 38]
+    content:
+      fontSize: 12
+      color: "$text"
+      align: [center, middle]
+      wrap: false
+      text: |
+        Попробовать 7 дней
+  - elementId: hero-note
+    elementType: text
+    bounds: [92, 410, 360, 16]
+    content:
+      fontSize: 10.5
+      color: "$muted"
+      wrap: false
+      text: |
+        Оплата картой или через СБП. Подключение сразу после оплаты.
+
+  # hero: карточка состояния
+  - elementId: hero-card
+    elementType: shape
+    bounds: [478, 178, 298, 252]
+    shapeName: roundRect
+    adjustments: [6000]
+    fill: {type: solid, color: "$surface"}
+    border: {style: solid, width: 1, color: "#6D5EFC47"}
+  - elementId: hc-dot
+    elementType: shape
+    bounds: [498, 200, 8, 8]
+    shapeName: ellipse
+    fill: {type: solid, color: "$success"}
+  - elementId: hc-head
+    elementType: text
+    bounds: [514, 194, 180, 18]
+    content:
+      fontSize: 11
+      color: "$muted"
+      wrap: false
+      text: |
+        Доступ активен
+  - elementId: hc-rule1
+    elementType: shape
+    bounds: [498, 224, 258, 1]
+    shapeName: rect
+    fill: {type: solid, color: "$border"}
+  - elementId: hc-m1
+    elementType: text
+    bounds: [498, 238, 258, 16]
+    content:
+      fontSize: 11
+      text: |
+        <p><span style="color:$muted">Скорость</span><span style="color:$text">               </span></p>
+  - elementId: hc-m1v
+    elementType: text
+    bounds: [498, 238, 258, 16]
+    content:
+      fontSize: 11
+      bold: true
+      color: "$text"
+      align: [right, top]
+      wrap: false
+      text: |
+        до 1 Гбит/с
+  - elementId: hc-m2
+    elementType: text
+    bounds: [498, 262, 258, 16]
+    content:
+      fontSize: 11
+      color: "$muted"
+      wrap: false
+      text: |
+        Протокол
+  - elementId: hc-m2v
+    elementType: text
+    bounds: [498, 262, 258, 16]
+    content:
+      fontSize: 11
+      bold: true
+      color: "$text"
+      align: [right, top]
+      wrap: false
+      text: |
+        VLESS / Reality
+  - elementId: hc-m3
+    elementType: text
+    bounds: [498, 286, 258, 16]
+    content:
+      fontSize: 11
+      color: "$muted"
+      wrap: false
+      text: |
+        Устройства
+  - elementId: hc-m3v
+    elementType: text
+    bounds: [498, 286, 258, 16]
+    content:
+      fontSize: 11
+      bold: true
+      color: "$text"
+      align: [right, top]
+      wrap: false
+      text: |
+        по тарифу
+  - elementId: hc-m4
+    elementType: text
+    bounds: [498, 310, 258, 16]
+    content:
+      fontSize: 11
+      color: "$muted"
+      wrap: false
+      text: |
+        Подключение
+  - elementId: hc-m4v
+    elementType: text
+    bounds: [498, 310, 258, 16]
+    content:
+      fontSize: 11
+      bold: true
+      color: "$text"
+      align: [right, top]
+      wrap: false
+      text: |
+        1 ссылка
+  - elementId: hc-rule2
+    elementType: shape
+    bounds: [498, 338, 258, 1]
+    shapeName: rect
+    fill: {type: solid, color: "$border"}
+  - elementId: hc-foot
+    elementType: text
+    bounds: [498, 350, 258, 16]
+    content:
+      fontSize: 10.5
+      wrap: false
+      text: |
+        <p><span style="color:$muted">от </span><span style="color:$text"><strong>199 ₽</strong></span><span style="color:$muted"> · карта, СБП и звёзды</span></p>
+
+  # нижний ряд макета: карточки преимуществ
+  - elementId: f1
+    elementType: shape
+    bounds: [92, 452, 216, 128]
+    shapeName: roundRect
+    adjustments: [8000]
+    fill: {type: solid, color: "$surface"}
+    border: {style: solid, width: 1, color: "$border"}
+  - elementId: f1-icon
+    elementType: shape
+    bounds: [110, 468, 34, 34]
+    shapeName: roundRect
+    adjustments: [26000]
+    fill: {type: solid, color: "#6D5EFC29"}
+    border: {style: solid, width: 1, color: "#6D5EFC4D"}
+  - elementId: f1-ic
+    elementType: icon
+    bounds: [118, 476, 18, 18]
+    iconName: "fas:bolt"
+    fill: {type: solid, color: "$accentSoft"}
+  - elementId: f1-t
+    elementType: text
+    bounds: [110, 512, 180, 18]
+    content:
+      fontSize: 12.5
+      bold: true
+      color: "$text"
+      wrap: false
+      text: |
+        Скорость без просадок
+  - elementId: f1-p
+    elementType: text
+    bounds: [110, 534, 182, 34]
+    content:
+      fontSize: 10.5
+      color: "$muted"
+      lineHeight: 1.45
+      text: |
+        Серверы держат нагрузку
+        в часы пик.
+  - elementId: f2
+    elementType: shape
+    bounds: [324, 452, 216, 128]
+    shapeName: roundRect
+    adjustments: [8000]
+    fill: {type: solid, color: "$surface"}
+    border: {style: solid, width: 1, color: "$border"}
+  - elementId: f2-icon
+    elementType: shape
+    bounds: [342, 468, 34, 34]
+    shapeName: roundRect
+    adjustments: [26000]
+    fill: {type: solid, color: "#6D5EFC29"}
+    border: {style: solid, width: 1, color: "#6D5EFC4D"}
+  - elementId: f2-ic
+    elementType: icon
+    bounds: [350, 476, 18, 18]
+    iconName: "fas:lock"
+    fill: {type: solid, color: "$accentSoft"}
+  - elementId: f2-t
+    elementType: text
+    bounds: [342, 512, 180, 18]
+    content:
+      fontSize: 12.5
+      bold: true
+      color: "$text"
+      wrap: false
+      text: |
+        Приватность
+  - elementId: f2-p
+    elementType: text
+    bounds: [342, 534, 182, 34]
+    content:
+      fontSize: 10.5
+      color: "$muted"
+      lineHeight: 1.45
+      text: |
+        Без журналов посещений
+        и передачи данных.
+  - elementId: f3
+    elementType: shape
+    bounds: [556, 452, 216, 128]
+    shapeName: roundRect
+    adjustments: [8000]
+    fill: {type: solid, color: "$surface"}
+    border: {style: solid, width: 1, color: "$border"}
+  - elementId: f3-icon
+    elementType: shape
+    bounds: [574, 468, 34, 34]
+    shapeName: roundRect
+    adjustments: [26000]
+    fill: {type: solid, color: "#6D5EFC29"}
+    border: {style: solid, width: 1, color: "#6D5EFC4D"}
+  - elementId: f3-ic
+    elementType: icon
+    bounds: [582, 476, 18, 18]
+    iconName: "fas:mobile-screen"
+    fill: {type: solid, color: "$accentSoft"}
+  - elementId: f3-t
+    elementType: text
+    bounds: [574, 512, 190, 18]
+    content:
+      fontSize: 12.5
+      bold: true
+      color: "$text"
+      wrap: false
+      text: |
+        Одна подписка на всё
+  - elementId: f3-p
+    elementType: text
+    bounds: [574, 534, 182, 34]
+    content:
+      fontSize: 10.5
+      color: "$muted"
+      lineHeight: 1.45
+      text: |
+        Телефон, ноутбук и планшет
+        по одной ссылке.
+
+  # ===== правая колонка: что изменилось =====
+  - elementId: side-title
+    elementType: text
+    bounds: [840, 96, 380, 30]
+    content:
+      fontFamily: Unbounded
+      fontSize: 20
+      color: "$text"
+      wrap: false
+      text: |
+        Что изменилось
+  - elementId: side-sub
+    elementType: text
+    bounds: [840, 130, 380, 20]
+    content:
+      fontSize: 12.5
+      color: "$muted"
+      wrap: false
+      text: |
+        Правки уже внесены в код проекта.
+
+  - elementId: c1-icon
+    elementType: icon
+    bounds: [842, 176, 16, 16]
+    iconName: "fas:check"
+    fill: {type: solid, color: "$success"}
+  - elementId: c1
+    elementType: text
+    bounds: [870, 172, 350, 44]
+    content:
+      fontSize: 13
+      lineHeight: 1.4
+      text: |
+        <p><strong>Шрифты Unbounded + Golos Text</strong></p>
+        <p><span style="color:$muted">заголовки и текст вместо системного стека</span></p>
+  - elementId: c2-icon
+    elementType: icon
+    bounds: [842, 240, 16, 16]
+    iconName: "fas:check"
+    fill: {type: solid, color: "$success"}
+  - elementId: c2
+    elementType: text
+    bounds: [870, 236, 350, 44]
+    content:
+      fontSize: 13
+      lineHeight: 1.4
+      text: |
+        <p><strong>SVG-иконки вместо эмодзи</strong></p>
+        <p><span style="color:$muted">один цвет и вес на всех платформах</span></p>
+  - elementId: c3-icon
+    elementType: icon
+    bounds: [842, 304, 16, 16]
+    iconName: "fas:check"
+    fill: {type: solid, color: "$success"}
+  - elementId: c3
+    elementType: text
+    bounds: [870, 300, 350, 44]
+    content:
+      fontSize: 13
+      lineHeight: 1.4
+      text: |
+        <p><strong>Спокойные акценты</strong></p>
+        <p><span style="color:$muted">сплошная кнопка вместо свечений и градиентов</span></p>
+  - elementId: c4-icon
+    elementType: icon
+    bounds: [842, 368, 16, 16]
+    iconName: "fas:check"
+    fill: {type: solid, color: "$success"}
+  - elementId: c4
+    elementType: text
+    bounds: [870, 364, 350, 44]
+    content:
+      fontSize: 13
+      lineHeight: 1.4
+      text: |
+        <p><strong>Метрики hero — в theme.json</strong></p>
+        <p><span style="color:$muted">владелец темы меняет их без правок кода</span></p>
+  - elementId: c5-icon
+    elementType: icon
+    bounds: [842, 432, 16, 16]
+    iconName: "fas:check"
+    fill: {type: solid, color: "$success"}
+  - elementId: c5
+    elementType: text
+    bounds: [870, 428, 350, 44]
+    content:
+      fontSize: 13
+      lineHeight: 1.4
+      text: |
+        <p><strong>Кольцо фокуса везде</strong></p>
+        <p><span style="color:$muted">навигация с клавиатуры видна на каждом элементе</span></p>
+  - elementId: c6-icon
+    elementType: icon
+    bounds: [842, 496, 16, 16]
+    iconName: "fas:check"
+    fill: {type: solid, color: "$success"}
+  - elementId: c6
+    elementType: text
+    bounds: [870, 492, 350, 44]
+    content:
+      fontSize: 13
+      lineHeight: 1.4
+      text: |
+        <p><strong>Новые токены warn и info</strong></p>
+        <p><span style="color:$muted">статусы больше не зависят от захардкоженных цветов</span></p>
+
+  - elementId: side-rule
+    elementType: shape
+    bounds: [840, 560, 380, 1]
+    shapeName: rect
+    fill: {type: solid, color: "$border"}
+  - elementId: side-note
+    elementType: text
+    bounds: [840, 576, 380, 40]
+    content:
+      style: "$note"
+      text: |
+        Файлы: internal/web/static/style.css,
+        internal/web/render.go, templates/landing.html

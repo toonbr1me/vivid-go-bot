@@ -1,0 +1,48 @@
+version: v2
+title: Vivid — дизайн-концепция сайта и rich-режима
+size: [1280, 720]
+customFonts:
+  - family: Unbounded
+    src: "https://fonts.googleapis.com/css2?family=Unbounded"
+  - family: Golos Text
+    src: "https://fonts.googleapis.com/css2?family=Golos+Text"
+theme:
+  colors:
+    bg: "#0A0D16"
+    surface: "#111624"
+    surfaceAlt: "#1A2033"
+    text: "#EEF1FF"
+    muted: "#96A0B5"
+    accent: "#6D5EFC"
+    accentSoft: "#8F84FF"
+    border: "#242C42"
+    success: "#35C77B"
+    danger: "#FF6B6B"
+    warn: "#F0B44C"
+    info: "#5EA8FF"
+  textStyles:
+    pageTitle:
+      fontSize: 30
+      fontFamily: Unbounded
+      color: "$text"
+    pageKicker:
+      fontSize: 12
+      fontFamily: Golos Text
+      color: "$accentSoft"
+      letterSpacing: 3
+    body:
+      fontSize: 14
+      fontFamily: Golos Text
+      color: "$text"
+      lineHeight: 1.5
+    note:
+      fontSize: 13
+      fontFamily: Golos Text
+      color: "$muted"
+      lineHeight: 1.5
+pages:
+  - pages/1_cover.page
+  - pages/2_landing.page
+  - pages/3_plans.page
+  - pages/4_bot_rich.page
+  - pages/5_tokens.page
