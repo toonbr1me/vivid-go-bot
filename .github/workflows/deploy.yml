@@ -28,6 +28,7 @@ jobs:
       DEPLOY_HOST: 65.109.188.8
       DEPLOY_USER: root
       SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+      SSH_OPTS: -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20
     steps:
       - uses: actions/checkout@v6
         with:
@@ -39,7 +40,7 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          ssh-keyscan -T 15 -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
 
@@ -47,15 +48,15 @@ jobs:
         run: |
           set -e
           git archive -o /tmp/vivid.tar.gz "$SHA"
-          ssh "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p /opt/releases/vivid-$SHA/src"
-          scp /tmp/vivid.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:/opt/releases/vivid-$SHA/source.tar.gz"
+          ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p /opt/releases/vivid-$SHA/src"
+          scp $SSH_OPTS /tmp/vivid.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:/opt/releases/vivid-$SHA/source.tar.gz"
 
       - name: Build and deploy on server
         run: |
-          ssh "$DEPLOY_USER@$DEPLOY_HOST" \
+          ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" \
             "cd /opt/releases/vivid-$SHA/src && tar -xzf ../source.tar.gz && bash deploy/server-deploy.sh $SHA"
 
       - name: Verify both bots
         run: |
-          ssh "$DEPLOY_USER@$DEPLOY_HOST" \
+          ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" \
             "curl -fsS -o /dev/null -w 'berloga %{http_code}\n' http://127.0.0.1:38080/healthz && curl -fsS -o /dev/null -w 'vivid %{http_code}\n' http://127.0.0.1:38081/healthz"
