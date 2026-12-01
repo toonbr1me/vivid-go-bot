@@ -1,0 +1,65 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <h1>Воронка продаж</h1>
+    <p class="muted">Уникальные клиенты на этапах от регистрации до повторной оплаты</p>
+  </div>
+  <nav class="nav"><a href="/admin">Сводка</a><a href="/admin/orders">Заказы</a></nav>
+</div>
+
+<nav class="admin-toolbar" aria-label="Период воронки">
+  {{range .Data.Periods}}<a class="btn {{if eq .Key $.Data.Period.Key}}btn-primary{{else}}btn-ghost{{end}}" href="/admin/funnel?period={{.Key}}"{{if eq .Key $.Data.Period.Key}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}
+</nav>
+<p class="muted small">Период: {{.Data.Period.Label}}. Для заказов учитывается время создания или оплаты, для просмотров — день события.</p>
+
+{{if .Data.Error}}
+<article class="card"><p role="alert">Не удалось получить данные воронки. Повторите загрузку позже.</p></article>
+{{else}}
+<article class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Этап</th><th>Источник данных</th><th>Клиенты</th><th>Конверсия с прошлого этапа</th></tr></thead>
+      <tbody>
+      {{range .Data.Steps}}
+        <tr>
+          <td><strong>{{.Title}}</strong></td>
+          <td><code>{{.Source}}</code></td>
+          <td>{{.Count}}</td>
+          <td>{{if .Conversion}}{{.Conversion}}{{else}}—{{end}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+</article>
+<article class="card">
+  <h2>Возвраты (winback)</h2>
+  <p class="muted small">За всё время; выбранный период воронки не меняет эти показатели.</p>
+  {{if .Data.WinbackError}}
+  <p role="alert">Не удалось получить данные о возвратах. Повторите загрузку позже.</p>
+  {{else if .Data.Winback}}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Касание</th><th>Отправлено</th><th>Вернулось</th><th>% возврата</th></tr></thead>
+      <tbody>
+      {{range .Data.Winback}}
+        <tr><td>{{.Step}}</td><td>{{.Sent}}</td><td>{{.Returned}}</td><td>{{.Conversion}}</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="muted">Доставленных касаний пока нет.</p>
+  {{end}}
+</article>
+<article class="card">
+  <h2>Как читать показатели</h2>
+  <ul>
+    <li>«Старт бота / регистрация» — новый аккаунт; в Telegram он создаётся при первом обращении, не только по команде /start.</li>
+    <li>Отдельный выбор тарифа с датой не сохраняется. Показан этап <code>subscription_viewed</code>: он фиксируется не во всех сценариях сайта и не подтверждает выбор конкретного тарифа.</li>
+    <li>Этапы считаются независимо за один период и не образуют строгую когорту. Конверсия может быть больше 100 %, а при нулевом предыдущем этапе не вычисляется.</li>
+    <li>Продление — вторая и далее платная подписка клиента за всю историю, оплаченная в выбранном периоде. Заказы на устройства, подарки, пробные и бесплатные выдачи не входят в оплату.</li>
+  </ul>
+</article>
+{{end}}
+{{end}}

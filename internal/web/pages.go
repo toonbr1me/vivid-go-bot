@@ -408,34 +408,8 @@ func (s *Server) connectPage(w http.ResponseWriter, r *http.Request) {
 	s.renderPage(w, r, "customer_connect.html", http.StatusOK, pageMeta{Title: "Подключение"}, data)
 }
 
-type documentData struct {
-	Title      string
-	Paragraphs []string
-	External   string
-}
-
-func (s *Server) termsPage(w http.ResponseWriter, r *http.Request) {
-	s.documentPage(w, r, "Пользовательское соглашение", s.render.theme.TermsURL,
-		s.render.theme.TermsText, "Документ ещё не опубликован. Напишите в поддержку, чтобы получить его.")
-}
-
-func (s *Server) privacyPage(w http.ResponseWriter, r *http.Request) {
-	s.documentPage(w, r, "Политика конфиденциальности", s.render.theme.PrivacyURL,
-		s.render.theme.PrivacyText, "Документ ещё не опубликован. Напишите в поддержку, чтобы получить его.")
-}
-
-func (s *Server) documentPage(w http.ResponseWriter, r *http.Request, title, external, text, fallback string) {
-	if external != "" {
-		http.Redirect(w, r, external, http.StatusSeeOther)
-		return
-	}
-	chunks := paragraphs(text)
-	if len(chunks) == 0 {
-		chunks = []string{fallback}
-	}
-	s.renderPage(w, r, "documents.html", http.StatusOK, pageMeta{Title: title},
-		documentData{Title: title, Paragraphs: chunks})
-}
+// Обработчики юридических документов находятся в legal.go: встроенные
+// документы, данные темы и прежние внешние ссылки используют общий layout.
 
 // ---------------------------------------------------------------------------
 // Общее

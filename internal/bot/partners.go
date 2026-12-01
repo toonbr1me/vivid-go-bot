@@ -67,8 +67,8 @@ func (b *Bot) partnerCard(ctx context.Context, partnerID int64) (string, *telego
 		return "Партнёр не найден.", keyboard(b.backRow())
 	}
 	codes, _ := b.db.PartnerCodes(ctx, partnerID)
-	rewards, _ := b.db.PartnerRewards(ctx, partnerID, 10)
-	clients, _ := b.db.PartnerClientsCount(ctx, partnerID)
+	rewards, _ := b.db.PartnerRewards(ctx, partnerID, 5)
+	stats, statsErr := b.db.PartnerCabinetStats(ctx, partnerID)
 
 	state := "активен"
 	if partner.Status != domain.PartnerActive {
@@ -79,12 +79,36 @@ func (b *Bot) partnerCard(ctx context.Context, partnerID int64) (string, *telego
 		"",
 		"Контакт: " + orDash(partner.Contact),
 		"Статус: " + state,
-		fmt.Sprintf("Пришло людей по ссылкам: %d", clients),
 	}
 	if partner.SubjectID != nil {
 		lines = append(lines, "Кабинет привязан — начисления идут на баланс партнёра.")
 	} else {
 		lines = append(lines, "Кабинет не привязан: начисления копятся.")
+	}
+	if statsErr != nil {
+		lines = append(lines, "", "⚠️ Сводка временно недоступна.")
+	} else {
+		currency := b.cfg.Current().Currency
+		available := stats.Balance - stats.PendingWithdrawals
+		if available < 0 {
+			available = 0
+		}
+		lines = append(lines, "", "📊 <b>Сводка</b>",
+			fmt.Sprintf("Привлечено клиентов: %d", stats.Clients),
+			fmt.Sprintf("Оплатили: %d (конверсия: %s)", stats.PaidClients, partnerConversion(stats.PaidClients, stats.Clients)),
+			"Начислено всего: "+priceText(stats.Rewarded, currency),
+			"За последние 30 дней: "+priceText(stats.Rewarded30Days, currency),
+			"Доступно к выплате: "+priceText(available, currency),
+			"Ожидает зачисления: "+priceText(stats.Accrued, currency))
+		if stats.PendingWithdrawals > 0 {
+			lines = append(lines, "Заявки на выплату ожидают решения: "+priceText(stats.PendingWithdrawals, currency))
+		}
+		if stats.Clients == 0 && stats.Rewarded == 0 {
+			lines = append(lines, "", "Пока пусто. Поделитесь ссылкой для приглашений ниже — после регистрации и оплаты клиента здесь появятся статистика и начисления.")
+			if len(codes) == 0 {
+				lines = append(lines, "Сначала создайте партнёрский промокод в админке на сайте.")
+			}
+		}
 	}
 	if len(codes) > 0 {
 		lines = append(lines, "", "Коды:")
@@ -108,9 +132,15 @@ func (b *Bot) partnerCard(ctx context.Context, partnerID int64) (string, *telego
 		}
 	}
 	if len(rewards) > 0 {
-		lines = append(lines, "", "Начисления:")
+		lines = append(lines, "", "Последние начисления:")
 		for _, reward := range rewards {
-			lines = append(lines, "• "+priceText(reward.Amount, b.cfg.Current().Currency)+" — "+reward.Status)
+			code := "—"
+			if reward.PromoCode != nil && *reward.PromoCode != "" {
+				code = *reward.PromoCode
+			}
+			lines = append(lines, fmt.Sprintf("• %s · код <code>%s</code> · %s · заказ <code>%s</code> · %s",
+				dateTimeText(reward.CreatedAt), escapeHTML(code),
+				priceText(reward.Amount, b.cfg.Current().Currency), escapeHTML(shortID(reward.OrderID)), reward.Status))
 		}
 	}
 	rows := [][]telego.InlineKeyboardButton{
@@ -130,6 +160,13 @@ func (b *Bot) partnerCard(ctx context.Context, partnerID int64) (string, *telego
 		button("🏠 Меню", "nav:main"),
 	})
 	return strings.Join(lines, "\n"), keyboard(rows...)
+}
+
+func partnerConversion(paid, clients int) string {
+	if clients <= 0 {
+		return "—"
+	}
+	return fmt.Sprintf("%.1f%%", float64(paid)*100/float64(clients))
 }
 
 // handlePartnerCallback — кнопки карточки партнёра.

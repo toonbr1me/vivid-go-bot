@@ -39,7 +39,7 @@ var pageFiles = []string{
 	"documents.html",
 	"pay_result.html",
 	"notice.html",
-	"admin.html", "admin_campaigns.html", "admin_campaign.html",
+	"admin.html", "admin_funnel.html", "admin_campaigns.html", "admin_campaign.html",
 	"admin_promos.html",
 	"admin_partners.html",
 	"admin_partner.html",

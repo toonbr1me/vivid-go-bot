@@ -65,6 +65,7 @@ type PartnerReward struct {
 	PartnerID int64
 	OrderID   string
 	SubjectID *int64
+	PromoCode *string
 	Amount    Money
 	Status    string
 	CreatedAt time.Time

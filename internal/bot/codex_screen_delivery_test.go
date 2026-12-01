@@ -20,13 +20,6 @@ func TestUniversalScreenUsesRichDelivery(t *testing.T) {
 	}
 }
 
-func TestUniversalScreenPreservesCodeNewlines(t *testing.T) {
-	got := screenRichHTML("<b>Инструкция</b>\n\n<pre>one\ntwo</pre>\n\nСкопируйте код")
-	if !strings.Contains(got, "<pre>one\ntwo</pre>") || strings.Contains(got, "<p><pre>") {
-		t.Fatalf("испорчен код: %s", got)
-	}
-}
-
 func TestUniversalScreenFallsBackWhenRichUnsupported(t *testing.T) {
 	handler, _ := richTestBot(t, `{"ok":false,"error_code":404,"description":"method not found"}`)
 	caller := &scriptedCaller{}

@@ -1,7 +1,33 @@
 {{define "content"}}
+{{with .Data.Document}}
+<article class="card document">
+  <h1>{{.Title}}</h1>
+  {{if .Updated}}<p class="muted small">Редакция от {{.Updated}}</p>{{end}}
+  {{if .Intro}}<p>{{.Intro}}</p>{{end}}
+  {{if .Sections}}
+  <nav aria-label="Разделы документа"><ul>{{range .Sections}}<li><a href="#{{.ID}}">{{.Title}}</a></li>{{end}}</ul></nav>
+  {{range .Sections}}
+  <section id="{{.ID}}">
+    <h2>{{.Title}}</h2>
+    {{range .Paragraphs}}<p>{{.}}</p>{{end}}
+    {{if .Bullets}}<ul>{{range .Bullets}}<li>{{.}}</li>{{end}}</ul>{{end}}
+    {{if .Cookies}}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Cookie</th><th>Назначение</th><th>Срок действия</th></tr></thead>
+      <tbody>{{range .Cookies}}<tr><td><code>{{.Name}}</code></td><td>{{.Purpose}}</td><td>{{.Duration}}</td></tr>{{end}}</tbody>
+    </table></div>
+    {{end}}
+    {{if .Links}}<ul>{{range .Links}}<li><a href="{{.Href}}" rel="noopener">{{.Label}}</a></li>{{end}}</ul>{{end}}
+  </section>
+  {{end}}
+  {{end}}
+  <p><a href="/terms">Соглашение</a> · <a href="/privacy">Конфиденциальность</a> · <a href="/cookies">Cookies</a> · <a href="/support">Связаться с Администрацией</a></p>
+</article>
+{{else}}
 <article class="card document">
   <h1>{{.Data.Title}}</h1>
   {{range .Data.Paragraphs}}<p>{{.}}</p>{{end}}
   <p class="muted small">Если нужна версия документа для печати или с подписью — напишите в <a href="/support">поддержку</a>.</p>
 </article>
+{{end}}
 {{end}}

@@ -107,13 +107,15 @@ func sendEngagement(ctx context.Context, db *storage.DB, sender Sender, id int64
 func retentionReminders(ctx context.Context, db *storage.DB, pay *payments.Service, sender Sender, cfg *config.Settings) error {
 	cfg = cfg.Current()
 	now := time.Now().UTC()
+	if err := winbackReminders(ctx, db, sender); err != nil {
+		return err
+	}
 	windows := []struct {
 		kind     string
 		from, to time.Time
 		text     string
 	}{
 		{"expiry_soon", now.Add(24 * time.Hour), now.Add(72 * time.Hour), "⏳ <b>Подписка скоро заканчивается</b>\nПродлите заранее через /buy."},
-		{"expired_winback", now.Add(-30 * 24 * time.Hour), now.Add(-3 * 24 * time.Hour), "Вернуться можно в пару нажатий: /buy. Ваши настройки подключения сохранятся."},
 	}
 	for _, window := range windows {
 		orders, err := db.ExpiringSubscriptions(ctx, window.from, window.to)
@@ -128,7 +130,7 @@ func retentionReminders(ctx context.Context, db *storage.DB, pay *payments.Servi
 			if e != nil {
 				return e
 			}
-			if !prefs.Expiry || window.kind == "expired_winback" && !prefs.Activity {
+			if !prefs.Expiry {
 				continue
 			}
 			subject, e := db.SubjectByTelegramID(ctx, *order.TelegramID)

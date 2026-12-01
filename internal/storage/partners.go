@@ -243,6 +243,55 @@ func (db *DB) PartnerRewardTotals(ctx context.Context, partnerID int64) (Partner
 	return totals, err
 }
 
+// PartnerCabinetStats — сводка кабинета из существующих таблиц. Отменённые
+// начисления не входят в общую сумму и сумму за 30 дней. Баланс общий для
+// аккаунта, а ожидающие заявки на выплату ещё не списаны с него.
+type PartnerCabinetStats struct {
+	Clients            int
+	PaidClients        int
+	Rewarded           domain.Money
+	Rewarded30Days     domain.Money
+	Accrued            domain.Money
+	Balance            domain.Money
+	PendingWithdrawals domain.Money
+}
+
+func (db *DB) PartnerCabinetStats(ctx context.Context, partnerID int64) (PartnerCabinetStats, error) {
+	var stats PartnerCabinetStats
+	var rewarded, rewarded30Days, accrued, balance, pending int64
+	err := db.Pool.QueryRow(ctx, `
+		SELECT
+			(SELECT count(*) FROM partner_attributions a WHERE a.partner_id = p.id),
+			(SELECT count(*) FROM partner_attributions a
+			 JOIN accounts client ON client.id = a.subject_id
+			 WHERE a.partner_id = p.id AND EXISTS (
+				SELECT 1 FROM orders o
+				WHERE (o.account_id = a.subject_id
+				       OR (o.account_id IS NULL AND o.telegram_id = client.telegram_id))
+				  AND o.kind = 'subscription' AND o.provider <> 'trial'
+				  AND o.status IN ('paid', 'provisioned') AND o.amount > 0
+			 )),
+			COALESCE((SELECT round(sum(r.amount) * 100)::bigint FROM partner_rewards r
+			          WHERE r.partner_id = p.id AND r.status <> 'cancelled'), 0),
+			COALESCE((SELECT round(sum(r.amount) * 100)::bigint FROM partner_rewards r
+			          WHERE r.partner_id = p.id AND r.status <> 'cancelled'
+			            AND r.created_at >= now() - interval '30 days'), 0),
+			COALESCE((SELECT round(sum(r.amount) * 100)::bigint FROM partner_rewards r
+			          WHERE r.partner_id = p.id AND r.status = 'accrued'), 0),
+			COALESCE((SELECT round(b.balance * 100)::bigint FROM user_balance b
+			          WHERE b.subject_id = p.subject_id), 0),
+			COALESCE((SELECT round(sum(w.amount) * 100)::bigint FROM withdrawal_requests w
+			          WHERE w.subject_id = p.subject_id AND w.status = 'pending'), 0)
+		FROM partners p WHERE p.id = $1`, partnerID).Scan(
+		&stats.Clients, &stats.PaidClients, &rewarded, &rewarded30Days, &accrued, &balance, &pending)
+	stats.Rewarded = domain.Money(rewarded)
+	stats.Rewarded30Days = domain.Money(rewarded30Days)
+	stats.Accrued = domain.Money(accrued)
+	stats.Balance = domain.Money(balance)
+	stats.PendingWithdrawals = domain.Money(pending)
+	return stats, err
+}
+
 // CreatePartnerInviteCode выдаёт код привязки партнёра к кабинету.
 func (db *DB) CreatePartnerInviteCode(ctx context.Context, partnerID int64, ttl time.Duration) (string, error) {
 	code := randomHex(6)
@@ -385,12 +434,16 @@ func creditPartnerReward(
 	return &reward, nil
 }
 
-// PartnerRewards — начисления партнёра, новые сверху.
+// PartnerRewards — начисления партнёра, новые сверху. Промокод берётся из
+// заказа; для старых записей без заказа или кода он остаётся пустым.
 func (db *DB) PartnerRewards(ctx context.Context, partnerID int64, limit int) ([]domain.PartnerReward, error) {
 	rows, err := db.Pool.Query(ctx, `
-		SELECT id, partner_id, order_id, subject_id, round(amount * 100)::bigint, status, created_at
-		FROM partner_rewards WHERE partner_id = $1
-		ORDER BY created_at DESC LIMIT $2`, partnerID, limit)
+		SELECT r.id, r.partner_id, r.order_id, r.subject_id, o.promo_code,
+		       round(r.amount * 100)::bigint, r.status, r.created_at
+		FROM partner_rewards r
+		LEFT JOIN orders o ON o.order_id = r.order_id
+		WHERE r.partner_id = $1
+		ORDER BY r.created_at DESC, r.id DESC LIMIT $2`, partnerID, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -399,7 +452,7 @@ func (db *DB) PartnerRewards(ctx context.Context, partnerID int64, limit int) ([
 	for rows.Next() {
 		var item domain.PartnerReward
 		if err := rows.Scan(&item.ID, &item.PartnerID, &item.OrderID, &item.SubjectID,
-			&item.Amount, &item.Status, &item.CreatedAt); err != nil {
+			&item.PromoCode, &item.Amount, &item.Status, &item.CreatedAt); err != nil {
 			return nil, err
 		}
 		out = append(out, item)

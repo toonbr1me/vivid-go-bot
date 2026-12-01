@@ -166,6 +166,7 @@ func (s *Server) routes() {
 
 	s.mux.HandleFunc("GET /terms", s.termsPage)
 	s.mux.HandleFunc("GET /privacy", s.privacyPage)
+	s.mux.HandleFunc("GET /cookies", s.cookiesPage)
 	s.mux.HandleFunc("GET /happ", s.happBridge)
 	s.mux.HandleFunc("GET /app-import/{app}", s.appImport)
 	s.mux.HandleFunc("GET /static/bot-mascot/{name}", s.botMascot)
@@ -191,6 +192,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /admin/campaigns/{id}", s.adminCampaign)
 	s.mux.HandleFunc("POST /admin/campaigns/{id}", s.csrf(s.adminCampaign))
 	s.mux.HandleFunc("GET /admin", s.adminHome)
+	s.mux.HandleFunc("GET /admin/funnel", s.adminFunnelPage)
 	s.mux.HandleFunc("GET /admin/promos", s.adminPromosPage)
 	s.mux.HandleFunc("POST /admin/promos", s.csrf(s.adminPromoCreate))
 	s.mux.HandleFunc("POST /admin/promos/{code}/toggle", s.csrf(s.adminPromoToggle))
