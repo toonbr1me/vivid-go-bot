@@ -184,8 +184,18 @@ func (b *Bot) claimPartnerPromo(ctx context.Context, chatID telego.ChatID, tgID 
 		return
 	}
 	if promo.PartnerID != nil {
-		if err := b.db.RecordPromoVisit(ctx, promo.Code); err != nil {
-			_ = err // визит не критичен: главное — код и привязка
+		// Переходы считаем только по новым людям и по уже привлечённым
+		// (повторный клик привлечённого — новый визит). Клик старого клиента
+		// без привязки не должен раздувать счётчик партнёра.
+		countVisit := isNew
+		if !isNew {
+			attribution, attrErr := b.db.PartnerAttribution(ctx, subject.ID)
+			countVisit = attrErr == nil && attribution != nil
+		}
+		if countVisit {
+			if err := b.db.RecordPromoVisit(ctx, promo.Code); err != nil {
+				_ = err // визит не критичен: главное — код и привязка
+			}
 		}
 		if isNew {
 			_ = b.db.CreatePartnerAttribution(ctx, subject.ID, *promo.PartnerID, promo.Code, "bot")
