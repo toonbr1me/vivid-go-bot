@@ -7,14 +7,11 @@ route:
   group_interval: 5m
   repeat_interval: 4h
 
-# На сервере в telegram_configs подставляются BOT_TOKEN и все chat_id из
-# ADMIN_IDS (по одному блоку на админа): сейчас @VitaliyAleks и @iamnotlame.
+# Алерты приходят только владельцу (@iamnotlame). На сервере подставляются
+# BOT_TOKEN из app.env Берлоги и его chat_id из ADMIN_IDS.
 receivers:
   - name: telegram
     telegram_configs:
       - bot_token: "__BOT_TOKEN__"
-        chat_id: __ADMIN_CHAT_ID_1__
-        parse_mode: HTML
-      - bot_token: "__BOT_TOKEN__"
-        chat_id: __ADMIN_CHAT_ID_2__
+        chat_id: __ADMIN_CHAT_ID__
         parse_mode: HTML
