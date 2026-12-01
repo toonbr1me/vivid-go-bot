@@ -28,6 +28,21 @@
 </article>
 
 <article class="card">
+  <div class="card-head"><h2>Ссылка для нового партнёра</h2></div>
+  <p class="muted">По этой ссылке человек, которого ещё нет в сервисе, сам вводит свои данные и сразу получает промокод с заданными условиями.</p>
+  <form method="post" action="/admin/partners/signup" class="stack">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="input-row">
+      <input name="reward_percent" placeholder="Партнёру, % от оплат (по умолчанию 20)">
+      <input name="discount" placeholder="Скидка его клиентам, %" required>
+      <input name="days" placeholder="Ссылка действует, дней (по умолчанию 30)">
+      <button class="btn btn-primary" type="submit">Создать ссылку</button>
+    </div>
+    <input name="note" placeholder="Заметка для себя (кому выдаёте)">
+  </form>
+</article>
+
+<article class="card">
   <div class="card-head"><h2>Список</h2></div>
   {{if .Data.Partners}}
   <div class="table-wrap">

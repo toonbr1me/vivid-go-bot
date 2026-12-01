@@ -27,6 +27,7 @@ type PromoCode struct {
 	RewardType          string
 	RewardValue         Money
 	RewardScope         string
+	VisitCount          int64
 }
 
 var promoCodeRE = regexp.MustCompile(`^[A-Z0-9][A-Z0-9_-]{1,31}$`)

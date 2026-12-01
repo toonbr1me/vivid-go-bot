@@ -52,6 +52,9 @@ func (b *Bot) partnersScreen(ctx context.Context, tgID int64) (string, *telego.I
 		lines = append(lines, "Партнёров пока нет. Создать: в админке на сайте → Партнёры.")
 	}
 	rows = append(rows, []telego.InlineKeyboardButton{
+		button("➕ Ссылка для нового партнёра", "pw:signup"),
+	})
+	rows = append(rows, []telego.InlineKeyboardButton{
 		button("🏠 Меню", "nav:main"),
 	})
 	return strings.Join(lines, "\n"), keyboard(rows...)
@@ -65,6 +68,7 @@ func (b *Bot) partnerCard(ctx context.Context, partnerID int64) (string, *telego
 	}
 	codes, _ := b.db.PartnerCodes(ctx, partnerID)
 	rewards, _ := b.db.PartnerRewards(ctx, partnerID, 10)
+	clients, _ := b.db.PartnerClientsCount(ctx, partnerID)
 
 	state := "активен"
 	if partner.Status != domain.PartnerActive {
@@ -75,6 +79,7 @@ func (b *Bot) partnerCard(ctx context.Context, partnerID int64) (string, *telego
 		"",
 		"Контакт: " + orDash(partner.Contact),
 		"Статус: " + state,
+		fmt.Sprintf("Пришло людей по ссылкам: %d", clients),
 	}
 	if partner.SubjectID != nil {
 		lines = append(lines, "Кабинет привязан — начисления идут на баланс партнёра.")
@@ -85,7 +90,21 @@ func (b *Bot) partnerCard(ctx context.Context, partnerID int64) (string, *telego
 		lines = append(lines, "", "Коды:")
 		for _, code := range codes {
 			lines = append(lines, "• <code>"+escapeHTML(code.Code)+"</code> — "+
-				fmt.Sprintf("применений: %d", code.UsedCount))
+				fmt.Sprintf("применений: %d, переходов: %d", code.UsedCount, code.VisitCount))
+		}
+		site := b.cfg.Current().SiteBaseURL
+		if site == "" {
+			site = b.cfg.Current().PublicBaseURL
+		}
+		botName := b.cfg.Current().BotUsername
+		lines = append(lines, "", "Ссылки для приглашений:")
+		for _, code := range codes {
+			if botName != "" {
+				lines = append(lines, "• бот: <code>https://t.me/"+escapeHTML(botName)+"?start=promo_"+escapeHTML(code.Code)+"</code>")
+			}
+			if site != "" {
+				lines = append(lines, "• сайт: <code>"+escapeHTML(site)+"/?ref="+escapeHTML(code.Code)+"</code>")
+			}
 		}
 	}
 	if len(rewards) > 0 {
@@ -117,6 +136,30 @@ func (b *Bot) partnerCard(ctx context.Context, partnerID int64) (string, *telego
 func (b *Bot) handlePartnerCallback(ctx context.Context, queryID string, chatID telego.ChatID, messageID int, tgID int64, action, rest string) {
 	if !b.isOwner(ctx, tgID) {
 		b.answer(ctx, queryID, "Недостаточно прав", true)
+		return
+	}
+	switch action {
+	case "list":
+		b.answer(ctx, queryID, "", false)
+		text, kb := b.partnersScreen(ctx, tgID)
+		b.upsert(ctx, chatID, messageID, text, kb)
+		return
+	case "signup":
+		// Ссылка саморегистрации: приглашённый сам вводит свои данные
+		// и получает промокод с 20 % от оплат его клиентов.
+		token, err := b.db.CreatePartnerSignupInvite(ctx, domain.RewardTypePercent,
+			domain.RewardValueFromInput(domain.RewardTypePercent, "20"),
+			domain.RewardScopeAll, 10, "", 30*24*time.Hour)
+		if err != nil {
+			b.answer(ctx, queryID, "Не удалось создать приглашение", true)
+			return
+		}
+		link := b.cfg.Current().SiteBaseURL + "/partner/join?token=" + token
+		b.answer(ctx, queryID, "", false)
+		b.upsert(ctx, chatID, messageID,
+			"🔗 <b>Ссылка для нового партнёра</b> (действует 30 дней):\n<code>"+escapeHTML(link)+"</code>\n\n"+
+				"Отправьте её человеку — он сам укажет имя, контакт и реквизиты, "+"и сразу получит промокод: ему идёт <b>20 %</b> от каждой оплаты приведённых клиентов, их скидка по коду — 10 %.",
+			keyboard([]telego.InlineKeyboardButton{button("← Партнёры", "pw:list")}))
 		return
 	}
 	partnerID, err := strconv.ParseInt(rest, 10, 64)
@@ -156,10 +199,6 @@ func (b *Bot) handlePartnerCallback(ctx context.Context, queryID string, chatID 
 		}
 		b.answer(ctx, queryID, "Партнёр включён", false)
 		text, kb := b.partnerCard(ctx, partnerID)
-		b.upsert(ctx, chatID, messageID, text, kb)
-	case "list":
-		b.answer(ctx, queryID, "", false)
-		text, kb := b.partnersScreen(ctx, tgID)
 		b.upsert(ctx, chatID, messageID, text, kb)
 	default:
 		b.answer(ctx, queryID, "Неизвестное действие", true)

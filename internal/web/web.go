@@ -172,6 +172,8 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /partner", s.partnerCabinet)
 	s.mux.HandleFunc("GET /partner/claim", s.partnerClaim)
 	s.mux.HandleFunc("POST /partner/claim", s.csrf(s.partnerClaim))
+	s.mux.HandleFunc("GET /partner/join", s.partnerJoin)
+	s.mux.HandleFunc("POST /partner/join", s.csrf(s.partnerJoin))
 
 	// Админка: тот же вход через Google, но доступ — только сотрудникам.
 	s.mux.HandleFunc("GET /admin/settings", s.adminSettings)
@@ -195,6 +197,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("POST /admin/promos/{code}/partner", s.csrf(s.adminPromoPartner))
 	s.mux.HandleFunc("GET /admin/partners", s.adminPartnersPage)
 	s.mux.HandleFunc("POST /admin/partners", s.csrf(s.adminPartnerCreate))
+	s.mux.HandleFunc("POST /admin/partners/signup", s.csrf(s.adminPartnerSignupInvite))
 	s.mux.HandleFunc("GET /admin/partners/{id}", s.adminPartnerPage)
 	s.mux.HandleFunc("POST /admin/partners/{id}", s.csrf(s.adminPartnerUpdate))
 	s.mux.HandleFunc("POST /admin/partners/{id}/invite", s.csrf(s.adminPartnerInvite))

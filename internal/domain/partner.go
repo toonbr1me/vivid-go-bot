@@ -29,6 +29,27 @@ type PartnerInviteCode struct {
 	CreatedAt time.Time
 }
 
+// PartnerSignupInvite — ссылка саморегистрации партнёра. Условия награды
+// зафиксированы владельцем заранее; приглашённый по ссылке сам вводит свои
+// данные, и система создаёт ему карточку партнёра и промокод.
+type PartnerSignupInvite struct {
+	Token           string
+	RewardType      string
+	RewardValue     Money
+	RewardScope     string
+	DiscountPercent int
+	Note            string
+	CreatedAt       time.Time
+	ExpiresAt       time.Time
+	UsedAt          *time.Time
+	PartnerID       *int64
+}
+
+// RewardText — условия приглашения словами: «20 %» или «50 ₽».
+func (i PartnerSignupInvite) RewardText() string {
+	return RewardValueText(i.RewardType, i.RewardValue)
+}
+
 // PartnerAttribution — кто пришёл к какому партнёру.
 type PartnerAttribution struct {
 	SubjectID int64

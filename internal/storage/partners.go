@@ -296,6 +296,14 @@ func (db *DB) PartnerAttribution(ctx context.Context, subjectID int64) (*domain.
 	return &item, nil
 }
 
+// PartnerClientsCount — сколько людей зарегистрировалось по ссылкам партнёра.
+func (db *DB) PartnerClientsCount(ctx context.Context, partnerID int64) (int, error) {
+	var count int
+	err := db.Pool.QueryRow(ctx, `
+		SELECT count(*) FROM partner_attributions WHERE partner_id = $1`, partnerID).Scan(&count)
+	return count, err
+}
+
 // PartnerRewardCount — сколько начислений партнёру по этому клиенту.
 func (db *DB) PartnerRewardCount(ctx context.Context, partnerID, subjectID int64) (int, error) {
 	return partnerRewardCount(ctx, db.Pool, partnerID, subjectID)

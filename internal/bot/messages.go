@@ -41,6 +41,10 @@ func (b *Bot) handleStart(ctx *telegohandler.Context, message telego.Message) er
 		b.claimGift(ctx, telego.ChatID{ID: tgID}, tgID, code)
 		return nil
 	}
+	if code, ok := deepLinkArg(message.Text, "promo_"); ok && message.Chat.ID == tgID {
+		b.claimPartnerPromo(ctx, telego.ChatID{ID: tgID}, tgID, code)
+		return nil
+	}
 	b.claimReferral(ctx, tgID, message.Text)
 	chatID := telego.ChatID{ID: message.Chat.ID}
 	if chatID.ID == tgID && b.cfg.Current().BotStyle == "" {
@@ -148,6 +152,69 @@ func (b *Bot) attachWebAccount(ctx context.Context, chatID telego.ChatID, tgID i
 		})
 	}
 	b.send(ctx, chatID, b.texts.Session.LinkedTitle+"\n\n"+b.texts.Session.LinkedBody, kb)
+}
+
+// claimPartnerPromo обрабатывает партнёрскую tg-ссылку ?start=promo_КОД.
+//
+// Это тот же трекинг, что у сайтовой ?ref=КОД: переход считается, новый
+// человек записывается в привлечённые партнёром, а код запоминается как
+// введённый — на оплате скидка применится сама и начисление уйдёт партнёру.
+func (b *Bot) claimPartnerPromo(ctx context.Context, chatID telego.ChatID, tgID int64, raw string) {
+	code, valid := domain.NormalizePromoCode(raw)
+	if !valid {
+		b.showCommandScreen(ctx, chatID, "main", tgID)
+		return
+	}
+	promo, err := b.db.PromoCode(ctx, code)
+	if err != nil || !promo.IsActive {
+		// Ссылка недействительна: просто открываем главное меню.
+		b.showCommandScreen(ctx, chatID, "main", tgID)
+		return
+	}
+
+	// Привлечённым считается только новый человек: повторный переход старого
+	// клиента не должен раздувать счётчик партнёра.
+	isNew := false
+	if _, err := b.db.SubjectByTelegramID(ctx, tgID); errors.Is(err, storage.ErrNotFound) {
+		isNew = true
+	}
+	subject, err := b.subject(ctx, tgID)
+	if err != nil {
+		b.send(ctx, chatID, b.texts.Common.ProfileError, keyboard(b.backRow()))
+		return
+	}
+	if promo.PartnerID != nil {
+		if err := b.db.RecordPromoVisit(ctx, promo.Code); err != nil {
+			_ = err // визит не критичен: главное — код и привязка
+		}
+		if isNew {
+			_ = b.db.CreatePartnerAttribution(ctx, subject.ID, *promo.PartnerID, promo.Code, "bot")
+		}
+	}
+
+	quotes, err := b.pay.QuotePlans(ctx, subject.ID, promo.Code)
+	if err != nil {
+		b.send(ctx, chatID, b.texts.Common.TryLater, keyboard(b.backRow()))
+		return
+	}
+	accepted := false
+	for _, quote := range quotes {
+		if quote.Rejection == "" {
+			accepted = true
+			break
+		}
+	}
+	if !accepted {
+		b.showCommandScreen(ctx, chatID, "main", tgID)
+		return
+	}
+	b.setPromo(tgID, promo.Code)
+	if err := b.db.RememberPromoIntent(ctx, subject.ID, promo.Code); err != nil {
+		// Не страшно: код уже в памяти сеанса, оплата его применит.
+		_ = err
+	}
+	text, kb := b.buyScreen(ctx, tgID)
+	b.send(ctx, chatID, b.text(b.texts.Promo.Entered, map[string]any{"Promo": escapeHTML(promo.Code)})+"\n\n"+text, kb)
 }
 
 // claimReferral записывает пригласившего по deep link /start ref_код.

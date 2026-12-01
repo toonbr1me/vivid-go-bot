@@ -114,6 +114,9 @@ func (s *Server) buyPage(w http.ResponseWriter, r *http.Request) {
 			promo = remembered
 		}
 	}
+	if promo == "" {
+		promo = s.partnerPromoFromRef(r)
+	}
 	quotes, err := s.pay.QuotePlans(ctx, subjectID, promo)
 	if err != nil {
 		s.log.Error("покупка: расчёт цен", "err", err)

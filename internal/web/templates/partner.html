@@ -11,7 +11,24 @@
   <a class="btn btn-ghost" href="/account">Кабинет</a>
 </div>
 
-{{if .Data.Invite}}
+{{if .Data.Join}}
+<article class="card">
+  <h2>Стать партнёром</h2>
+  <p>Условия: вам начисляется <b>{{.Data.Join.RewardText}}</b> с каждой оплаты клиентов, пришедших по вашему промокоду{{if .Data.Join.DiscountPercent}}; их скидка по коду — {{.Data.Join.DiscountPercent}}%{{end}}. Начисления приходят на внутренний баланс.</p>
+  <p class="muted small">Партнёрство будет привязано к текущему аккаунту: {{if .Subject.Email}}{{str .Subject.Email}}{{else if .Subject.TelegramID}}Telegram {{.Subject.TelegramID}}{{else}}аккаунт №{{.Subject.ID}}{{end}}.</p>
+  <form method="post" action="/partner/join" class="stack">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="hidden" name="token" value="{{.Data.JoinToken}}">
+    <div class="input-row">
+      <input name="name" placeholder="Имя или название" required maxlength="100">
+      <input name="contact" placeholder="Контакт для связи" maxlength="200">
+    </div>
+    <input name="payout_details" placeholder="Реквизиты для выплат (карта, кошелёк)" maxlength="500">
+    <input name="code" placeholder="Желаемый промокод — латиница и цифры (необязательно)" maxlength="32">
+    <button class="btn btn-primary" type="submit">Стать партнёром</button>
+  </form>
+</article>
+{{else if .Data.Invite}}
 <article class="card">
   <h2>Подтвердить партнёрство с «{{.Data.Invite.Name}}»</h2>
   <p>Партнёрство и накопленные начисления будут привязаны к текущему аккаунту: {{if .Subject.Email}}{{str .Subject.Email}}{{else if .Subject.TelegramID}}Telegram {{.Subject.TelegramID}}{{else}}аккаунт №{{.Subject.ID}}{{end}}.</p>
@@ -57,19 +74,23 @@
     {{if .Data.Codes}}
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Код</th><th>Скидка</th><th>Применений</th><th>Состояние</th></tr></thead>
+        <thead><tr><th>Код</th><th>Скидка</th><th>Применений</th><th>Переходов</th><th>Состояние</th></tr></thead>
         <tbody>
         {{range .Data.Codes}}
           <tr>
             <td><code>{{.Code}}</code></td>
             <td>{{.DiscountPercent}}%</td>
             <td>{{.UsedCount}}</td>
+            <td>{{.VisitCount}}</td>
             <td>{{if .IsActive}}<span class="chip chip-ok">активен</span>{{else}}<span class="chip">выключен</span>{{end}}</td>
           </tr>
         {{end}}
         </tbody>
       </table>
     </div>
+    <p class="muted small">Ссылки для приглашений: <code>{{.Data.SiteURL}}/?ref=КОД</code>{{if .Data.BotUsername}} и
+      <code>https://t.me/{{.Data.BotUsername}}?start=promo_КОД</code>{{end}} — по ним считаются
+      переходы и регистрации, а код применится сам при покупке.</p>
     {{else}}
     <p class="muted">Своих кодов пока нет. Их создаёт владелец сервиса в админке.</p>
     {{end}}

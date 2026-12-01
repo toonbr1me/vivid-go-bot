@@ -1,4 +1,4 @@
-﻿{{define "content"}}
+{{define "content"}}
 <div class="page-head">
   <div>
     <h1>{{.Data.Partner.Name}}</h1>
@@ -81,7 +81,7 @@
   {{if .Data.Codes}}
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Код</th><th>Скидка</th><th>Награда</th><th>Применений</th><th>Состояние</th></tr></thead>
+      <thead><tr><th>Код</th><th>Скидка</th><th>Награда</th><th>Применений</th><th>Переходов</th><th>Состояние</th></tr></thead>
       <tbody>
       {{range .Data.Codes}}
         <tr>
@@ -89,6 +89,7 @@
           <td>{{.DiscountPercent}}%</td>
           <td>{{if .RewardType}}{{reward .RewardType .RewardValue}}{{else}}—{{end}}</td>
           <td>{{.UsedCount}}</td>
+          <td>{{.VisitCount}}</td>
           <td>{{if .IsActive}}<span class="chip chip-ok">активен</span>{{else}}<span class="chip">выключен</span>{{end}}</td>
         </tr>
       {{end}}

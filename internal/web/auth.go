@@ -426,12 +426,44 @@ func (s *Server) recordReferral(r *http.Request, subject domain.Subject) {
 		return
 	}
 	referrer, err := s.db.SubjectByRefCode(r.Context(), cookie.Value)
-	if err != nil || referrer.ID == 0 || referrer.ID == subject.ID {
-		return
+	if err == nil && referrer.ID != 0 && referrer.ID != subject.ID {
+		if err := s.db.CreateReferral(r.Context(), referrer.ID, subject.ID); err != nil {
+			s.log.Warn("не удалось записать реферала", "err", err)
+		}
 	}
-	if err := s.db.CreateReferral(r.Context(), referrer.ID, subject.ID); err != nil {
-		s.log.Warn("не удалось записать реферала", "err", err)
+	// Код из cookie может оказаться промокодом партнёра: запоминаем, что
+	// человек пришёл по его ссылке, — партнёру видно, сколько людей он привёл.
+	if code, valid := domain.NormalizePromoCode(cookie.Value); valid {
+		promo, err := s.db.PromoCode(r.Context(), code)
+		if err == nil && promo.PartnerID != nil {
+			if err := s.db.CreatePartnerAttribution(r.Context(), subject.ID,
+				*promo.PartnerID, promo.Code, "link"); err != nil {
+				s.log.Warn("не удалось записать привлечённого партнёром клиента", "err", err)
+			}
+		}
 	}
+}
+
+// partnerPromoFromRef — код из партнёрской ссылки ?ref=…: переход сам
+// применяет скидку на странице покупки, а оплата — начисление партнёру.
+// Чужие коды не подставляем: в cookie может лежать код обычной реферальной
+// программы, который скидки не даёт.
+func (s *Server) partnerPromoFromRef(r *http.Request) string {
+	cookie, err := r.Cookie(refCookie)
+	if err != nil || cookie.Value == "" {
+		return ""
+	}
+	code, valid := domain.NormalizePromoCode(cookie.Value)
+	if !valid {
+		return ""
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	defer cancel()
+	promo, err := s.db.PromoCode(ctx, code)
+	if err != nil || promo.PartnerID == nil {
+		return ""
+	}
+	return promo.Code
 }
 
 // constantTimeEqual — сравнение секретов без подсказки по времени.

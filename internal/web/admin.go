@@ -460,6 +460,51 @@ func (s *Server) adminPartnerInvite(w http.ResponseWriter, r *http.Request) {
 		"Ссылка-приглашение создана: "+s.siteURL(r)+"/partner/claim?token="+code)
 }
 
+// adminPartnerSignupInvite — ссылка саморегистрации для нового партнёра.
+//
+// Приглашённый по ней сам вводит свои данные и получает промокод с условиями,
+// зафиксированными здесь: процент партнёра и скидка его клиентам. Код без
+// скидки клиенту при оплате не пройдёт, поэтому поле обязательное.
+func (s *Server) adminPartnerSignupInvite(w http.ResponseWriter, r *http.Request) {
+	session, ok := s.adminAccess(w, r)
+	if !ok {
+		return
+	}
+	if !session.Owner {
+		s.flashRedirect(w, r, "/admin/partners", "error", "Это может сделать только владелец.")
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
+	defer cancel()
+
+	rewardValue := domain.RewardValueFromInput(domain.RewardTypePercent, r.PostFormValue("reward_percent"))
+	if rewardValue <= 0 {
+		rewardValue = domain.RewardValueFromInput(domain.RewardTypePercent, "20")
+	}
+	discount, _ := strconv.Atoi(strings.TrimSpace(r.PostFormValue("discount")))
+	if discount < 1 || discount > 100 {
+		s.flashRedirect(w, r, "/admin/partners", "error", "Укажите скидку клиентам от 1 до 100 %.")
+		return
+	}
+	days, _ := strconv.Atoi(strings.TrimSpace(r.PostFormValue("days")))
+	if days < 1 || days > 365 {
+		days = 30
+	}
+	note := strings.TrimSpace(r.PostFormValue("note"))
+	token, err := s.db.CreatePartnerSignupInvite(ctx, domain.RewardTypePercent, rewardValue,
+		domain.RewardScopeAll, discount, note, time.Duration(days)*24*time.Hour)
+	if err != nil {
+		s.log.Error("админка: приглашение саморегистрации", "err", err)
+		s.flashRedirect(w, r, "/admin/partners", "error", "Не удалось создать приглашение.")
+		return
+	}
+	_ = s.db.LogAction(ctx, telegramIDOf(session), "partner.signup_invite", token, rewardValue, note)
+	s.flashRedirect(w, r, "/admin/partners", "ok",
+		"Ссылка для нового партнёра ("+domain.RewardValueText(domain.RewardTypePercent, rewardValue)+
+			" от оплат, скидка клиентам "+strconv.Itoa(discount)+"%): "+
+			s.siteURL(r)+"/partner/join?token="+token)
+}
+
 // ---------------------------------------------------------------------------
 // Поддержка и журнал
 // ---------------------------------------------------------------------------

@@ -14,7 +14,8 @@ const promoColumns = `
 	repeat_discount_percent, round(repeat_discount_fixed * 100)::bigint,
 	bonus_days, grant_days, max_uses, used_count, per_user_limit,
 	is_active, starts_at, expires_at, plan_ids, partner_id,
-	COALESCE(reward_type,''), round(reward_value * 100)::bigint, reward_scope`
+	COALESCE(reward_type,''), round(reward_value * 100)::bigint, reward_scope,
+	visit_count`
 
 func scanPromo(row pgx.Row) (domain.PromoCode, error) {
 	var promo domain.PromoCode
@@ -25,7 +26,7 @@ func scanPromo(row pgx.Row) (domain.PromoCode, error) {
 		&promo.BonusDays, &promo.GrantDays, &promo.MaxUses, &promo.UsedCount,
 		&promo.PerUserLimit, &promo.IsActive, &promo.StartsAt, &promo.ExpiresAt,
 		&promo.PlanIDs, &promo.PartnerID, &promo.RewardType, &rewardValue,
-		&promo.RewardScope,
+		&promo.RewardScope, &promo.VisitCount,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain.PromoCode{}, ErrNotFound

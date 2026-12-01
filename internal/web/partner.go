@@ -2,12 +2,14 @@ package web
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/url"
 	"strings"
 	"time"
 
 	"github.com/toonbr1me/vivid-go-bot/internal/domain"
+	"github.com/toonbr1me/vivid-go-bot/internal/storage"
 )
 
 // partnerData — кабинет партнёра.
@@ -22,6 +24,10 @@ type partnerData struct {
 	Cancelled   domain.Money
 	Invite      *domain.Partner
 	InviteToken string
+	Join        *domain.PartnerSignupInvite
+	JoinToken   string
+	SiteURL     string
+	BotUsername string
 }
 
 // partnerClaim — привязка аккаунта к партнёрству.
@@ -71,6 +77,85 @@ func (s *Server) partnerClaim(w http.ResponseWriter, r *http.Request) {
 		"Партнёрство с «"+partner.Name+"» подтверждено. Начисления будут приходить на баланс.")
 }
 
+// partnerJoin — саморегистрация партнёра по ссылке-приглашению.
+//
+// Ссылку выдаёт владелец человеку, которого ещё нет в сервисе. Приглашённый
+// входит своим Google-аккаунтом, сам заполняет имя, контакт и реквизиты —
+// и сразу получает карточку партнёра и промокод с условиями из приглашения.
+func (s *Server) partnerJoin(w http.ResponseWriter, r *http.Request) {
+	token := strings.TrimSpace(r.URL.Query().Get("token"))
+	if r.Method == http.MethodPost {
+		token = strings.TrimSpace(r.PostFormValue("token"))
+	}
+	if token == "" {
+		s.renderError(w, r, http.StatusNotFound, "Ссылка не найдена",
+			"Ссылка-приглашение выглядит как /partner/join?token=…")
+		return
+	}
+	subject := s.subjectFrom(r)
+	if subject == nil {
+		next := "/partner/join?token=" + url.QueryEscape(token)
+		http.Redirect(w, r, "/login?next="+url.QueryEscape(next), http.StatusSeeOther)
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+	defer cancel()
+
+	invite, err := s.db.PartnerSignupInviteByToken(ctx, token)
+	if err != nil {
+		s.log.Error("партнёр: чтение приглашения", "err", err)
+		s.renderError(w, r, http.StatusServiceUnavailable, "Приглашение недоступно", "Попробуйте позже.")
+		return
+	}
+	if invite == nil {
+		s.flashRedirect(w, r, "/partner", "error",
+			"Приглашение недействительно или уже использовано. Попросите владельца выдать новую ссылку.")
+		return
+	}
+	if r.Method == http.MethodGet {
+		s.renderPage(w, r, "partner.html", http.StatusOK, pageMeta{Title: "Стать партнёром"},
+			partnerData{Join: invite, JoinToken: token, SiteURL: s.siteURL(r)})
+		return
+	}
+
+	name := strings.TrimSpace(r.PostFormValue("name"))
+	if name == "" {
+		s.flashRedirect(w, r, "/partner/join?token="+url.QueryEscape(token), "error", "Укажите имя или название.")
+		return
+	}
+	partner, code, err := s.db.ClaimPartnerSignupInvite(ctx, token, subject.ID,
+		firstString(name, 100),
+		firstString(strings.TrimSpace(r.PostFormValue("contact")), 200),
+		firstString(strings.TrimSpace(r.PostFormValue("payout_details")), 500),
+		r.PostFormValue("code"))
+	if errors.Is(err, storage.ErrPartnerExists) {
+		s.flashRedirect(w, r, "/partner", "error", "Этот аккаунт уже привязан к партнёрству.")
+		return
+	}
+	if errors.Is(err, storage.ErrNotFound) {
+		s.flashRedirect(w, r, "/partner", "error",
+			"Приглашение недействительно или уже использовано. Попросите владельца выдать новую ссылку.")
+		return
+	}
+	if err != nil {
+		s.log.Error("партнёр: саморегистрация", "err", err)
+		s.flashRedirect(w, r, "/partner", "error", "Не удалось оформить партнёрство. Попробуйте позже.")
+		return
+	}
+	s.flashRedirect(w, r, "/partner", "ok",
+		"Партнёрство «"+partner.Name+"» активировано. Ваш промокод: "+code+
+			" — клиенты применяют его при покупке, вам начисляется "+invite.RewardText()+" от их оплат.")
+}
+
+// firstString обрезает ввод до разумной длины.
+func firstString(value string, limit int) string {
+	runes := []rune(value)
+	if len(runes) > limit {
+		return string(runes[:limit])
+	}
+	return value
+}
+
 // partnerCabinet — кабинет партнёра: его коды, клиенты и начисления.
 func (s *Server) partnerCabinet(w http.ResponseWriter, r *http.Request) {
 	subject, ok := s.requireSubject(w, r, "/partner")
@@ -80,11 +165,11 @@ func (s *Server) partnerCabinet(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
 	defer cancel()
 
+	data := partnerData{SiteURL: s.siteURL(r), BotUsername: s.cfg.Current().BotUsername}
 	partner, err := s.db.GetPartnerBySubject(ctx, subject.ID)
 	if err != nil {
 		s.log.Error("партнёр: кабинет", "err", err)
 	}
-	data := partnerData{}
 	if partner != nil {
 		data.Partner = partner
 		totals, err := s.db.PartnerRewardTotals(ctx, partner.ID)
