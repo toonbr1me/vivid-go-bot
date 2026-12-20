@@ -140,6 +140,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /account", s.accountPage)
 	s.mux.HandleFunc("GET /account/devices", s.accountPage)
 	s.mux.HandleFunc("GET /account/profile", s.accountPage)
+	s.mux.HandleFunc("POST /account/profile", s.csrf(s.accountPage))
 	s.mux.HandleFunc("GET /account/orders/{id}/status", s.orderStatus)
 	s.mux.HandleFunc("POST /account/journey", s.csrf(s.journeyEvent))
 	s.mux.HandleFunc("GET /connect/qr", s.connectionQR)

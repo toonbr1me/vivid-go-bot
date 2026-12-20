@@ -3,6 +3,7 @@ package storage
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -90,6 +91,17 @@ func (db *DB) CreateTicketContent(ctx context.Context, subjectID int64, telegram
 		return Ticket{}, err
 	}
 	defer tx.Rollback(ctx)
+	ticket, err := createTicket(ctx, tx, subjectID, telegramID, subject, text, mode, contextText, fileID, fileType)
+	if err != nil {
+		return Ticket{}, err
+	}
+	if err = tx.Commit(ctx); err != nil {
+		return Ticket{}, err
+	}
+	return ticket, nil
+}
+
+func createTicket(ctx context.Context, tx pgx.Tx, subjectID int64, telegramID *int64, subject, text, mode, contextText, fileID, fileType string) (Ticket, error) {
 	if mode != SupportModeAssistant {
 		mode = SupportModeHuman
 	}
@@ -106,7 +118,34 @@ func (db *DB) CreateTicketContent(ctx context.Context, subjectID int64, telegram
 			return ticket, err
 		}
 	}
-	if err = tx.Commit(ctx); err != nil {
+	return ticket, nil
+}
+
+// RequestLinkReview records both authenticated endpoints without granting access.
+// Only the staff note identifies the web account; never store the invitation in chat.
+func (db *DB) RequestLinkReview(ctx context.Context, code string, target, source, tgID int64) (Ticket, error) {
+	tx, err := db.Pool.Begin(ctx)
+	if err != nil {
+		return Ticket{}, err
+	}
+	defer tx.Rollback(ctx)
+	if err := claimBinding(ctx, tx, code, target); err != nil {
+		return Ticket{}, err
+	}
+	var owner int64
+	if err := tx.QueryRow(ctx, `SELECT id FROM accounts WHERE id=$1 AND telegram_id=$2
+		AND source='telegram' AND google_sub IS NULL AND merged_into IS NULL FOR UPDATE`, source, tgID).Scan(&owner); err != nil {
+		return Ticket{}, err
+	}
+	ticket, err := createTicket(ctx, tx, owner, &tgID, "Проверка привязки Telegram", "Прошу проверить возможность привязки Telegram к моему кабинету Google. Профили пока не объединены.", SupportModeHuman, "", "", "")
+	if err != nil {
+		return Ticket{}, err
+	}
+	note := fmt.Sprintf("Запрос из кабинета Google #%d подтверждён в Telegram-профиле #%d. До любых изменений независимо подтвердите владение обоими профилями и согласие. Привязка допустима только для пустого Telegram-профиля без подписок, платежей и истории до этой заявки. Сохраните подписку Google. Не переносите сессии.", target, owner)
+	if _, err := tx.Exec(ctx, `INSERT INTO support_messages(ticket_id,message,is_from_admin,is_internal) VALUES($1,$2,true,true)`, ticket.ID, note); err != nil {
+		return Ticket{}, err
+	}
+	if err := tx.Commit(ctx); err != nil {
 		return Ticket{}, err
 	}
 	return ticket, nil

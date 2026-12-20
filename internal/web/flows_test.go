@@ -40,6 +40,48 @@ func csrfFrom(t *testing.T, handler http.Handler) (string, []*http.Cookie) {
 	return token, rec.Result().Cookies()
 }
 
+func TestLoginDoesNotAcceptCodeFromURL(t *testing.T) {
+	server, _ := testServer(t)
+	rec := httptest.NewRecorder()
+	server.Handler().ServeHTTP(rec, httptest.NewRequest("GET", "/login?code=untrustedcode", nil))
+	if rec.Code != 200 || strings.Contains(rec.Body.String(), "untrustedcode") {
+		t.Fatal("login form prefilled by third-party URL")
+	}
+}
+
+func TestWebLinkNeedsAuthenticatedPostAndCannotLogIn(t *testing.T) {
+	server, db := testServer(t)
+	h := server.Handler()
+	ctx := context.Background()
+	web, err := db.UpsertGoogleSubject(ctx, "link-target", "", "Example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	session := sessionCookieFor(t, db, web.ID)
+	req := httptest.NewRequest("GET", "/account/profile?link=1", nil)
+	req.AddCookie(session)
+	h.ServeHTTP(httptest.NewRecorder(), req)
+	token, cookies := csrfFrom(t, h)
+	postForm(t, h, "/account/profile", url.Values{"csrf": {token}}, cookies)
+	cookies = append(cookies, session)
+	postForm(t, h, "/account/profile", url.Values{}, cookies)
+	var count int
+	if err := db.Pool.QueryRow(ctx, "SELECT count(*) FROM telegram_link_codes").Scan(&count); err != nil || count != 0 {
+		t.Fatalf("unsolicited invitation: %d %v", count, err)
+	}
+	rec := postForm(t, h, "/account/profile", url.Values{"csrf": {token}}, cookies)
+	var code string
+	if err := db.Pool.QueryRow(ctx, "SELECT code FROM telegram_link_codes WHERE account_id=$1", web.ID).Scan(&code); err != nil || !strings.Contains(rec.Body.String(), "/confirm_link "+code) {
+		t.Fatalf("missing confirmation: %v HTTP %d", err, rec.Code)
+	}
+	if id, err := db.ConsumeLinkCode(ctx, code); err != nil || id != nil {
+		t.Fatalf("link accepted for login: %v %v", id, err)
+	}
+	if err := db.AttachTelegramByCode(ctx, code, web.ID, 123); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // Вход по коду из бота: правильный код открывает кабинет.
 func TestLoginByCodeOpensAccount(t *testing.T) {
 	server, db := testServer(t)
@@ -50,7 +92,7 @@ func TestLoginByCodeOpensAccount(t *testing.T) {
 	if err != nil {
 		t.Fatalf("субъект: %v", err)
 	}
-	code, err := db.CreateLinkCode(ctx, subject.ID)
+	code, err := db.CreateLoginCode(ctx, subject.ID)
 	if err != nil {
 		t.Fatalf("код: %v", err)
 	}
@@ -121,7 +163,7 @@ func TestLoginCodeIsOneTime(t *testing.T) {
 	if err != nil {
 		t.Fatalf("субъект: %v", err)
 	}
-	code, err := db.CreateLinkCode(ctx, subject.ID)
+	code, err := db.CreateLoginCode(ctx, subject.ID)
 	if err != nil {
 		t.Fatalf("код: %v", err)
 	}

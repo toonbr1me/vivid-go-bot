@@ -275,6 +275,7 @@ func (b *Bot) register(h *telegohandler.BotHandler) {
 	h.HandleMessage(b.cleanCommand(b.handleReferralCommand), telegohandler.CommandEqual("referral"))
 	h.HandleMessage(b.cleanCommand(b.handleSupportCommand), telegohandler.CommandEqual("support"))
 	h.HandleMessage(b.cleanCommand(b.handleInfoCommand), telegohandler.CommandEqual("info"))
+	h.HandleMessage(b.cleanCommand(b.handleConfirmLink), telegohandler.CommandEqual("confirm_link"))
 	h.HandleMessage(b.cleanCommand(b.handleWebLoginCommand), telegohandler.CommandEqual("weblogin"))
 	h.HandleMessage(b.cleanCommand(b.handleHelpCommand), telegohandler.CommandEqual("help"))
 	h.HandleMessage(b.cleanCommand(b.handlePaySupportCommand), telegohandler.CommandEqual("paysupport"))
