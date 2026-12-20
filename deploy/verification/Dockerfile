@@ -1,4 +1,4 @@
-FROM golang:1.27.4-alpine
+FROM golang:1.27.5-alpine
 RUN apk add --no-cache build-base nodejs python3 postgresql-client
 WORKDIR /src
 COPY go.mod go.sum ./
