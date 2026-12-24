@@ -267,3 +267,34 @@ func minDuration(left, right time.Duration) time.Duration {
 	}
 	return right
 }
+
+// RevokeAccessForRefund отзывает доступ в панели по завершённому возврату.
+// Если панели нет или пользователь не найден — возвращает nil (возврат уже
+// зафиксирован в БД, отзыв доступа можно повторить вручную).
+func (s *Service) RevokeAccessForRefund(ctx context.Context, orderID string) error {
+	order, err := s.db.OrderByID(ctx, orderID)
+	if err != nil {
+		return err
+	}
+	if order.AccountID == nil {
+		return nil
+	}
+	subject, err := s.db.SubjectByID(ctx, *order.AccountID)
+	if err != nil {
+		return err
+	}
+	if subject.RemnawaveUser == nil || *subject.RemnawaveUser == "" {
+		return nil
+	}
+	user, err := s.panel.UserByUsername(ctx, *subject.RemnawaveUser)
+	if err != nil {
+		if errors.Is(err, storage.ErrNotFound) {
+			return nil
+		}
+		return err
+	}
+	if user.ID == 0 {
+		return nil
+	}
+	return s.panel.RevokeSubscription(ctx, user.ID)
+}

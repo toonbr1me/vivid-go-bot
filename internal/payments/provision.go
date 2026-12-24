@@ -33,10 +33,10 @@ func (s *Service) GrantTrial(ctx context.Context, subject domain.Subject, userna
 		return err
 	}
 	current, err := s.currentExpiry(ctx, subject.TelegramID, username)
-	if err != nil {
+	if err != nil && s.panelReady() {
 		return err
 	}
-	if current.After(time.Now()) {
+	if err == nil && current.After(time.Now()) {
 		return ErrTrialWhileActive
 	}
 	order, err := s.db.CreateTrialOrder(ctx, subject, kind, domain.Order{
@@ -147,6 +147,20 @@ func (s *Service) provisionSubscription(ctx context.Context, order domain.Order)
 	if err != nil {
 		return domain.ProvisionResult{}, err
 	}
+	// Списываем реферальные бонусные дни только после успешного обновления панели,
+	// чтобы при сбое выдачи дни пригласившего не терялись.
+	if order.Provider != "trial" && order.PlanID != "gift" {
+		_, err := journal.Once(ctx, "referral_bonus_taken", func(ctx context.Context, tx storage.Tx) (any, error) {
+			spent, err := tx.TakePendingBonus(ctx, subject.ID)
+			if err != nil {
+				return nil, err
+			}
+			return spent, nil
+		})
+		if err != nil {
+			return domain.ProvisionResult{}, err
+		}
+	}
 	if upgrade && s.cfg.Current().TrialResetOnPaid {
 		if err := s.resetTrialTraffic(ctx, journal, subject, username); err != nil {
 			return domain.ProvisionResult{}, err
@@ -243,7 +257,7 @@ func (s *Service) reserveDays(
 	plan domain.Plan, subject domain.Subject,
 ) (int, error) {
 	raw, err := journal.Once(ctx, "subscription_days", func(ctx context.Context, tx storage.Tx) (any, error) {
-		pending, err := tx.TakePendingBonus(ctx, subject.ID)
+		pending, err := tx.PeekPendingBonus(ctx, subject.ID)
 		if err != nil {
 			return nil, err
 		}

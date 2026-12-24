@@ -123,6 +123,17 @@ func takePendingBonus(ctx context.Context, q Querier, subjectID int64) (int, err
 	return days, err
 }
 
+// peekPendingBonus читает накопленные дни без удаления строки.
+func peekPendingBonus(ctx context.Context, q Querier, subjectID int64) (int, error) {
+	var days int
+	err := q.QueryRow(ctx, `
+		SELECT bonus_days FROM pending_referral_bonuses WHERE subject_id = $1`, subjectID).Scan(&days)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, nil
+	}
+	return days, err
+}
+
 // Balance читает баланс субъекта.
 func (db *DB) Balance(ctx context.Context, subjectID int64) (domain.Money, error) {
 	var cents int64

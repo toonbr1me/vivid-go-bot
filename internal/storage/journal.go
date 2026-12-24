@@ -147,9 +147,14 @@ type Tx struct {
 	tx pgx.Tx
 }
 
-// TakePendingBonus забирает накопленные дни пригласившего.
+// TakePendingBonus забирает накопленные дни.
 func (t Tx) TakePendingBonus(ctx context.Context, subjectID int64) (int, error) {
 	return takePendingBonus(ctx, t.tx, subjectID)
+}
+
+// PeekPendingBonus читает накопленные дни без списания.
+func (t Tx) PeekPendingBonus(ctx context.Context, subjectID int64) (int, error) {
+	return peekPendingBonus(ctx, t.tx, subjectID)
 }
 
 // AddPendingBonus копит дни пригласившего, у которого ещё нет подписки.

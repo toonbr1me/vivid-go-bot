@@ -69,14 +69,7 @@ func (s *Service) resolvePromo(ctx context.Context, subjectID int64, raw string,
 	if !promo.AppliesToPlan(plan.ID) {
 		return domain.PromoResolution{}, fmt.Errorf("%w: не действует на этот тариф", ErrPromoRejected)
 	}
-	uses, err := s.db.PromoActivationsForCode(ctx, subjectID, code)
-	if err != nil {
-		return domain.PromoResolution{}, err
-	}
-	if promo.PerUserLimit > 0 && uses >= promo.PerUserLimit {
-		return domain.PromoResolution{}, fmt.Errorf("%w: лимит применений исчерпан", ErrPromoRejected)
-	}
-	if s.cfg.Current().PromoMaxCodesPerUser > 0 && uses == 0 {
+	if s.cfg.Current().PromoMaxCodesPerUser > 0 {
 		distinct, err := s.db.DistinctPromoCount(ctx, subjectID)
 		if err != nil {
 			return domain.PromoResolution{}, err
@@ -86,6 +79,13 @@ func (s *Service) resolvePromo(ctx context.Context, subjectID int64, raw string,
 		}
 	}
 
+	uses, err := s.db.PromoActivationsForCode(ctx, subjectID, code)
+	if err != nil {
+		return domain.PromoResolution{}, err
+	}
+	if promo.PerUserLimit > 0 && uses >= promo.PerUserLimit {
+		return domain.PromoResolution{}, fmt.Errorf("%w: лимит применений исчерпан", ErrPromoRejected)
+	}
 	percent := promo.DiscountPercent
 	fixed := promo.DiscountFixed
 	if uses > 0 {

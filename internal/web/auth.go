@@ -25,14 +25,12 @@ const sessionTTL = 30 * 24 * time.Hour
 
 // randomToken — криптослучайная строка в hex. Токен сессии и код привязки
 // угадывать нельзя, поэтому rand.Read, а не время.
-func randomToken(bytes int) string {
+func randomToken(bytes int) (string, error) {
 	buf := make([]byte, bytes)
 	if _, err := rand.Read(buf); err != nil {
-		// crypto/rand в Go не отказывает без причины; если это случилось,
-		// продолжать безопаснее всего отказом, но интерфейс уже не вернуть.
-		return fmt.Sprintf("%x", time.Now().UnixNano())
+		return "", err
 	}
-	return hex.EncodeToString(buf)
+	return hex.EncodeToString(buf), nil
 }
 
 func hashToken(token string) string {
@@ -63,7 +61,16 @@ func (s *Server) sessionSubject(r *http.Request) (*domain.Subject, error) {
 }
 
 func (s *Server) startSession(w http.ResponseWriter, r *http.Request, subjectID int64) error {
-	token := randomToken(32)
+	token, err := randomToken(32)
+	if err != nil {
+		s.log.Error("не удалось сгенерировать токен сессии", "err", err)
+		return err
+	}
+	// Ротация сессий при входе: отзываем все старые сессии субъекта
+	if err := s.db.DeleteWebSessionsForSubject(r.Context(), subjectID); err != nil {
+		s.log.Error("не удалось ротировать сессии", "err", err)
+		return err
+	}
 	if err := s.db.CreateWebSession(r.Context(), hashToken(token), subjectID, sessionTTL); err != nil {
 		return err
 	}
@@ -144,7 +151,7 @@ func (s *Server) loginByCode(w http.ResponseWriter, r *http.Request) {
 		s.flashRedirect(w, r, "/login?next="+url.QueryEscape(next), "error", "Введите код из бота.")
 		return
 	}
-	if !s.limit.allow("login:"+clientIP(r), 10, 10*time.Minute) {
+	if !s.limit.allow("login:"+s.clientIP(r), 10, 10*time.Minute) {
 		s.flashRedirect(w, r, "/login?next="+url.QueryEscape(next), "error",
 			"Слишком много попыток. Подождите несколько минут.")
 		return
@@ -253,10 +260,22 @@ func (s *Server) googleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	next := localPath(r.URL.Query().Get("next"), "/account")
-	verifier := base64.RawURLEncoding.EncodeToString(randomBytes(48))
+	verifierBytes, err := randomBytes(48)
+	if err != nil {
+		s.log.Error("не удалось сгенерировать код подтверждения Google", "err", err)
+		s.flashRedirect(w, r, "/login", "error", "Не удалось войти через Google.")
+		return
+	}
+	verifier := base64.RawURLEncoding.EncodeToString(verifierBytes)
 	sum := sha256.Sum256([]byte(verifier))
 	challenge := base64.RawURLEncoding.EncodeToString(sum[:])
-	state := randomToken(24)
+	stateToken, err := randomToken(24)
+	if err != nil {
+		s.log.Error("не удалось сгенерировать состояние OAuth", "err", err)
+		s.flashRedirect(w, r, "/login", "error", "Не удалось войти через Google.")
+		return
+	}
+	state := stateToken
 	s.oauth.put(state, oauthPending{verifier: verifier, next: next, at: time.Now()})
 
 	params := url.Values{}
@@ -389,12 +408,12 @@ func (s *Server) exchangeGoogle(ctx context.Context, code, verifier, redirectURL
 	return identity, nil
 }
 
-func randomBytes(size int) []byte {
+func randomBytes(size int) ([]byte, error) {
 	buf := make([]byte, size)
 	if _, err := rand.Read(buf); err != nil {
-		return []byte(fmt.Sprintf("%d", time.Now().UnixNano()))
+		return nil, err
 	}
-	return buf
+	return buf, nil
 }
 
 // ---------------------------------------------------------------------------

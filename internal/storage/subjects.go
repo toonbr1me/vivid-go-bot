@@ -5,10 +5,10 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/jackc/pgx/v5"
-
 	"github.com/toonbr1me/vivid-go-bot/internal/domain"
 )
 
@@ -62,8 +62,23 @@ func (db *DB) SubjectByID(ctx context.Context, id int64) (domain.Subject, error)
 }
 
 func subjectByID(ctx context.Context, q Querier, id int64) (domain.Subject, error) {
+	return subjectByIDWithVisited(ctx, q, id, make(map[int64]bool))
+}
+
+func subjectByIDWithVisited(ctx context.Context, q Querier, id int64, visited map[int64]bool) (domain.Subject, error) {
+	if visited[id] {
+		return domain.Subject{}, errors.New("цикл слияния субъектов: account_id=" + fmt.Sprintf("%d", id))
+	}
+	visited[id] = true
 	row := q.QueryRow(ctx, `SELECT `+subjectColumns+` FROM accounts WHERE id = $1`, id)
-	return scanSubject(row)
+	subject, err := scanSubject(row)
+	if err != nil {
+		return domain.Subject{}, err
+	}
+	if subject.MergedInto != nil && *subject.MergedInto != id {
+		return subjectByIDWithVisited(ctx, q, *subject.MergedInto, visited)
+	}
+	return subject, nil
 }
 
 // SubjectByGoogleSub ищет веб-аккаунт по Google sub, не создавая его.
@@ -153,10 +168,33 @@ func (db *DB) SubjectBySession(ctx context.Context, tokenHash string) (domain.Su
 	return scanSubject(row)
 }
 
+// DeleteWebSessionsForSubject удаляет все веб-сессии субъекта (ротация при входе).
+func (db *DB) DeleteWebSessionsForSubject(ctx context.Context, subjectID int64) error {
+	_, err := db.Pool.Exec(ctx, `DELETE FROM web_sessions WHERE account_id = $1`, subjectID)
+	return err
+}
+
+// CountWebSessionsForSubject возвращает количество активных сессий субъекта.
+func (db *DB) CountWebSessionsForSubject(ctx context.Context, subjectID int64) (int, error) {
+	var n int
+	err := db.Pool.QueryRow(ctx, `SELECT COUNT(*) FROM web_sessions WHERE account_id = $1 AND expires_at > now()`, subjectID).Scan(&n)
+	return n, err
+}
+
 // DeleteWebSession завершает сессию.
 func (db *DB) DeleteWebSession(ctx context.Context, tokenHash string) error {
 	_, err := db.Pool.Exec(ctx, `DELETE FROM web_sessions WHERE token_hash = $1`, tokenHash)
 	return err
+}
+
+// PurgeExpiredSessions удаляет истёкшие веб-сессии. Вызывается при старте
+// и периодически в фоновом режиме, чтобы таблица не росла бесконечно.
+func (db *DB) PurgeExpiredSessions(ctx context.Context) (int64, error) {
+	tag, err := db.Pool.Exec(ctx, `DELETE FROM web_sessions WHERE expires_at < now()`)
+	if err != nil {
+		return 0, err
+	}
+	return tag.RowsAffected(), nil
 }
 
 // CreateLinkCode выдаёт одноразовый код привязки Telegram. Старые коды

@@ -69,7 +69,7 @@ func (s *Server) giftsPage(w http.ResponseWriter, r *http.Request) {
 		Gifts                                  []storage.Gift
 		Options                                []domain.PaymentOption
 		Claim, BotUsername, SiteURL, RequestID string
-	}{eligible, gifts, s.pay.PaymentOptions(true), r.URL.Query().Get("claim"), s.cfg.Current().BotUsername, s.siteURL(r), randomToken(16)})
+	}{eligible, gifts, s.pay.PaymentOptions(true), r.URL.Query().Get("claim"), s.cfg.Current().BotUsername, s.siteURL(r), func() string { t, _ := randomToken(16); return t }()})
 }
 
 func (s *Server) historyPage(w http.ResponseWriter, r *http.Request) {

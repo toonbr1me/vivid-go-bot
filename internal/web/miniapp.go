@@ -98,7 +98,7 @@ func (s *Server) redirectPayment(w http.ResponseWriter, r *http.Request, checkou
 func (s *Server) miniAppAuth(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	if !s.limit.allow("miniapp:"+clientIP(r), 60, time.Minute) {
+	if !s.limit.allow("miniapp:"+s.clientIP(r), 60, time.Minute) {
 		http.Error(w, `{"error":"Подождите минуту и попробуйте снова"}`, http.StatusTooManyRequests)
 		return
 	}

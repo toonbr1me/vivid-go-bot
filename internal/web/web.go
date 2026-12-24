@@ -14,6 +14,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -38,6 +39,8 @@ type Server struct {
 	oauth   *oauthStates
 	hub     *liveHub
 	started time.Time
+
+	trustedProxies []*net.IPNet
 }
 
 // Notifier доставляет уведомления сотрудникам. Бот реализует интерфейс;
@@ -69,6 +72,7 @@ func New(db *storage.DB, pay *payments.Service, cfg *config.Settings, logger *sl
 		hub:     newLiveHub(),
 		started: time.Now(),
 	}
+	s.trustedProxies = parseTrustedProxies()
 	cfg.EnableRuntime()
 	s.routes()
 	return s, nil
@@ -96,6 +100,28 @@ func (s *Server) Run(ctx context.Context) error {
 		IdleTimeout:       90 * time.Second,
 	}
 	errCh := make(chan error, 1)
+	if purged, err := s.db.PurgeExpiredSessions(ctx); err != nil {
+		s.log.Warn("не удалось очистить истёкшие сессии", "err", err)
+	} else {
+		s.log.Info("очистка истёкших сессий", "deleted", purged)
+	}
+	// Периодическая очистка истёкших сессий раз в час.
+	go func() {
+		ticker := time.NewTicker(time.Hour)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				if purged, err := s.db.PurgeExpiredSessions(ctx); err != nil {
+					s.log.Warn("периодическая очистка сессий не удалась", "err", err)
+				} else if purged > 0 {
+					s.log.Info("периодическая очистка сессий", "deleted", purged)
+				}
+			}
+		}
+	}()
 	go func() {
 		s.log.Info("сайт запущен", "addr", addr)
 		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
@@ -276,6 +302,9 @@ func (s *Server) withSecurityHeaders(next http.Handler) http.Handler {
 		}
 		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+		if s.isSecure(r) {
+			h.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+		}
 		h.Set("Content-Security-Policy",
 			"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "+
 				"font-src 'self' https://fonts.gstatic.com; script-src 'self' https://telegram.org; form-action 'self'; "+
@@ -367,7 +396,11 @@ func (s *Server) csrfToken(w http.ResponseWriter, r *http.Request) string {
 	if cookie, err := r.Cookie(csrfCookie); err == nil && cookie.Value != "" {
 		return cookie.Value
 	}
-	token := randomToken(24)
+	token, err := randomToken(24)
+	if err != nil {
+		s.log.Error("не удалось сгенерировать CSRF-токен", "err", err)
+		return ""
+	}
 	sameSite, miniApp := s.miniAppCookieMode(r)
 	http.SetCookie(w, &http.Cookie{
 		Name:        csrfCookie,
@@ -429,12 +462,6 @@ func (s *Server) takeFlash(w http.ResponseWriter, r *http.Request) *flashMessage
 // Мелкие помощники
 // ---------------------------------------------------------------------------
 
-func (s *Server) isSecure(r *http.Request) bool {
-	if r.TLS != nil {
-		return true
-	}
-	return strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
-}
 
 // siteURL — адрес сайта без хвостового слэша. Для писем и ссылок берём
 // SITE_BASE_URL, а если он не задан — адрес запроса.
@@ -472,21 +499,102 @@ func localPath(raw, fallback string) string {
 	return raw
 }
 
-func clientIP(r *http.Request) string {
-	if forwarded := r.Header.Get("X-Forwarded-For"); forwarded != "" {
-		first, _, _ := strings.Cut(forwarded, ",")
-		if ip := strings.TrimSpace(first); ip != "" {
-			return ip
+// parseTrustedProxies возвращает диапазоны доверенных обратных прокси.
+// По умолчанию доверяются только локальные адреса (RFC 1918 / loopback),
+// чтобы заголовки X-Forwarded-* не могли быть подделаны внешним клиентом.
+// В production перечислите IP балансировщика через переменную окружения
+// TRUSTED_PROXIES (через запятую CIDR или einzelne IP).
+func parseTrustedProxies() []*net.IPNet {
+	var proxies []*net.IPNet
+	defaultRanges := []string{
+		"127.0.0.0/8", "::1/128",
+		"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",
+	}
+	for _, cidr := range defaultRanges {
+		_, ipnet, err := net.ParseCIDR(cidr)
+		if err == nil {
+			proxies = append(proxies, ipnet)
 		}
 	}
+	if env := os.Getenv("TRUSTED_PROXIES"); env != "" {
+		for _, part := range strings.Split(env, ",") {
+			part = strings.TrimSpace(part)
+			if part == "" {
+				continue
+			}
+			_, ipnet, err := net.ParseCIDR(part)
+			if err != nil {
+				// пробуем как отдельный IP
+				ip := net.ParseIP(part)
+				if ip != nil {
+					_, ipnet, err = net.ParseCIDR(part + "/32")
+					if err != nil {
+						if ip.To4() != nil {
+							_, ipnet, _ = net.ParseCIDR(part + "/32")
+						} else {
+							_, ipnet, _ = net.ParseCIDR(part + "/128")
+						}
+					}
+				}
+			}
+			if ipnet != nil {
+				proxies = append(proxies, ipnet)
+			}
+		}
+	}
+	return proxies
+}
+
+func (s *Server) isTrustedProxy(ip string) bool {
+	if ip == "" {
+		return false
+	}
+	parsed := net.ParseIP(ip)
+	if parsed == nil {
+		return false
+	}
+	for _, netw := range s.trustedProxies {
+		if netw.Contains(parsed) {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *Server) isSecure(r *http.Request) bool {
+	if r.TLS != nil {
+		return true
+	}
+	// Доверяем X-Forwarded-Proto только от доверенного прокси.
+	clientIP, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		clientIP = r.RemoteAddr
+	}
+	if s.isTrustedProxy(clientIP) && strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") {
+		return true
+	}
+	return false
+}
+
+func (s *Server) clientIP(r *http.Request) string {
+	remoteIP, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		remoteIP = r.RemoteAddr
+	}
+	if forwarded := r.Header.Get("X-Forwarded-For"); forwarded != "" {
+		if !s.isTrustedProxy(remoteIP) {
+			return remoteIP
+		}
+		parts := strings.Split(forwarded, ",")
+		return strings.TrimSpace(parts[len(parts)-1])
+	}
 	if real := strings.TrimSpace(r.Header.Get("X-Real-IP")); real != "" {
+		if !s.isTrustedProxy(remoteIP) {
+			return remoteIP
+		}
 		return real
 	}
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		return r.RemoteAddr
-	}
-	return host
+	return remoteIP
 }
 
 // rateLimiter — грубое ограничение на формы: без него один скрипт может

@@ -3,7 +3,6 @@ package storage
 import (
 	"context"
 	"encoding/json"
-	"time"
 )
 
 type PaymentInboxItem struct {
@@ -43,7 +42,7 @@ func (db *DB) FinishPaymentEvent(ctx context.Context, key string, failure error)
 		return err
 	}
 	_, err := db.Pool.Exec(ctx, `UPDATE payment_inbox SET attempts = attempts + 1,
-		last_error = $2, retry_at = $3 WHERE event_key = $1 AND processed_at IS NULL`,
-		key, failure.Error(), time.Now().Add(time.Minute))
+		last_error = $2, retry_at = now() + (attempts + 1) * interval '1 minute' WHERE event_key = $1 AND processed_at IS NULL`,
+		key, failure.Error())
 	return err
 }

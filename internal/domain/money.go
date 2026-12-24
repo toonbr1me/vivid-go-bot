@@ -78,13 +78,11 @@ func ApplyDiscount(price Money, percent int, fixed Money) Money {
 // QuotePrice применяет скидку и держит сумму в границах [minimum, price].
 func QuotePrice(price Money, percent int, fixed Money, minimum Money) Money {
 	amount := ApplyDiscount(price, percent, fixed)
-	if amount > 0 {
-		if amount < minimum {
-			amount = minimum
-		}
-		if amount > price {
-			amount = price
-		}
+	if amount < minimum {
+		amount = minimum
+	}
+	if amount > price {
+		amount = price
 	}
 	return amount
 }

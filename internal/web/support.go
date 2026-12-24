@@ -61,7 +61,7 @@ func (s *Server) supportPage(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) supportSubmit(w http.ResponseWriter, r *http.Request) {
-	if !s.limit.allow("support:"+clientIP(r), 5, 10*time.Minute) {
+	if !s.limit.allow("support:"+s.clientIP(r), 5, 10*time.Minute) {
 		s.flashRedirect(w, r, "/support", "error", "Слишком много обращений. Подождите несколько минут.")
 		return
 	}

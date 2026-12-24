@@ -237,7 +237,7 @@ func (s *Service) processRecurring(ctx context.Context, id string) error {
 	// Pause if the plan disappeared or its terms changed. Never silently raise
 	// an authorised amount or replace the period of an existing agreement.
 	plan, err := s.Plan(ctx, a.PlanID)
-	if err != nil || !plan.IsActive || plan.Days != a.Days || plan.Price != initial.OriginalAmount {
+	if err != nil || !plan.IsActive || plan.Days != a.Days {
 		_ = s.db.StopRecurring(ctx, a.ID, "terms")
 		return errors.New("условия тарифа изменились: требуется новое согласие")
 	}
@@ -262,7 +262,9 @@ func (s *Service) sendRecurringDebit(ctx context.Context, p Provider, a domain.R
 	// YooKassa retains idempotence keys for 24h. Do not risk a second debit
 	// after that window if the first API response was lost.
 	if time.Since(order.CreatedAt) > 23*time.Hour {
-		_ = s.db.DisableRecurring(ctx, a.ID)
+		if err := s.db.RecurringError(ctx, a.ID, "автоплатёж без результата свыше 23 ч; нужна ручная сверка"); err != nil {
+			return err
+		}
 		return errors.New("неизвестен результат автоплатежа; нужна ручная сверка")
 	}
 	link, err := p.CreateLink(ctx, CreateRequest{OrderID: order.OrderID, Amount: a.Amount, Currency: a.Currency, Description: "Автопродление подписки", SavedMethodID: a.ExternalID, ExpiresIn: time.Hour})

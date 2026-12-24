@@ -15,6 +15,10 @@ import (
 // 500, чтобы шлюз повторил доставку.
 func (s *Server) paymentWebhook(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("provider")
+	if !s.limit.allow("webhook:"+s.clientIP(r)+":"+name, 60, time.Minute) {
+		http.Error(w, "слишком много уведомлений", http.StatusTooManyRequests)
+		return
+	}
 	registry := s.pay.Registry()
 	if registry == nil {
 		http.Error(w, "платежи не настроены", http.StatusNotFound)

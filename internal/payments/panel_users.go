@@ -64,7 +64,7 @@ func (s *Service) ensureUserExpireAt(ctx context.Context, telegramID *int64, use
 		}
 		limitMatches := profile.TrafficLimitBytes == nil || user.TrafficLimitBytes != nil && *user.TrafficLimitBytes == *profile.TrafficLimitBytes || user.TrafficLimitBytes == nil && profile.TrafficLimitBytes != nil && *profile.TrafficLimitBytes == 0
 		groupsMatch := len(profile.InternalSquadUUIDs) == 0 || slices.Equal(user.ActiveInternalSquads, profile.InternalSquadUUIDs)
-		externalMatches := profile.ExternalSquadUUID == "" || user.Raw["externalSquadUuid"] != nil
+		externalMatches := profile.ExternalSquadUUID == "" || (user.Raw["externalSquadUuid"] != nil && fmt.Sprintf("%v", user.Raw["externalSquadUuid"]) == profile.ExternalSquadUUID)
 		if !user.ExpireAt.Time.Before(target) && limitMatches && groupsMatch && externalMatches {
 			return user.ExpireAt.Time, nil
 		}

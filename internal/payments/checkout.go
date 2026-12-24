@@ -66,6 +66,8 @@ func (s *Service) Checkout(ctx context.Context, purchase Purchase) (domain.Check
 	total := outcome.Amount + deviceAmount
 	orderID := s.newOrderID(purchase.TelegramID, purchase.AccountID)
 
+	unlock := s.lockFor(subject.ID)
+	defer unlock()
 	if total <= 0 {
 		if purchase.Recurring {
 			return domain.Checkout{}, errors.New("для бесплатной покупки выключите автопродление; способ оплаты не будет сохранён")
@@ -81,8 +83,6 @@ func (s *Service) Checkout(ctx context.Context, purchase Purchase) (domain.Check
 		return domain.Checkout{}, errors.New("автопродление недоступно для этого способа оплаты")
 	}
 
-	unlock := s.lockFor(subject.ID)
-	defer unlock()
 	if existing := s.findLiveOrder(ctx, subject, kind, plan.ID, providerName,
 		method, total, purchase.Recurring); existing != nil {
 		return domain.Checkout{

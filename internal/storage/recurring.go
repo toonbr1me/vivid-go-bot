@@ -44,7 +44,8 @@ func (db *DB) SetRecurringSchedule(ctx context.Context, id string, next *time.Ti
 // scheduled charge backwards or re-enable a cancelled agreement.
 func (db *DB) ConfirmRecurringCharge(ctx context.Context, id, external string, next *time.Time) error {
 	_, err := db.Pool.Exec(ctx, `UPDATE recurring_agreements SET external_id=$2,activated=TRUE,
- next_charge_at=GREATEST(next_charge_at,$3::timestamptz),pending_order_id=NULL,last_error='',updated_at=now() WHERE id=$1`, id, external, next)
+ next_charge_at = CASE WHEN next_charge_at IS NULL THEN $3::timestamptz ELSE GREATEST(next_charge_at,$3::timestamptz) END,
+ pending_order_id=NULL,last_error='',updated_at=now() WHERE id=$1`, id, external, next)
 	return err
 }
 func (db *DB) DisableRecurring(ctx context.Context, id string) error {
@@ -73,7 +74,7 @@ func (db *DB) TouchRecurring(ctx context.Context, id string) {
 	_, _ = db.Pool.Exec(ctx, `UPDATE recurring_agreements SET updated_at=now() WHERE id=$1`, id)
 }
 func (db *DB) ActiveRecurring(ctx context.Context, limit int) ([]domain.RecurringAgreement, error) {
-	rows, err := db.Pool.Query(ctx, `SELECT `+agreementColumns+` FROM recurring_agreements WHERE enabled AND provider='yookassa' ORDER BY updated_at LIMIT $1`, limit)
+	rows, err := db.Pool.Query(ctx, `SELECT `+agreementColumns+` FROM recurring_agreements WHERE enabled AND provider IN ('yookassa', 'platega') ORDER BY updated_at LIMIT $1`, limit)
 	if err != nil {
 		return nil, err
 	}

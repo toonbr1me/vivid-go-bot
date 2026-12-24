@@ -10,7 +10,7 @@ import (
 func (s *Service) Provision(ctx context.Context, order domain.Order) (domain.ProvisionResult, error) {
 	switch order.Kind {
 	case domain.KindGift:
-		return domain.ProvisionResult{}, s.db.ReadyGift(ctx, order.OrderID)
+		return domain.ProvisionResult{}, s.db.MarkGiftAwaitingClaim(ctx, order.OrderID)
 	case domain.KindDevices:
 		if order.RenewGrantID != nil && *order.RenewGrantID != "" {
 			return s.provisionDeviceRenewal(ctx, order)

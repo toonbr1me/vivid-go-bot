@@ -85,6 +85,17 @@ func (db *DB) ClaimGift(ctx context.Context, code string, subject domain.Subject
 	return order, nil
 }
 
+func (db *DB) MarkGiftAwaitingClaim(ctx context.Context, orderID string) error {
+	tag, err := db.Pool.Exec(ctx, `UPDATE orders SET status='paid', provisioned_at=NULL, updated_at=now() WHERE order_id=$1 AND kind='gift' AND status IN ('paid','provisioned')`, orderID)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() != 1 {
+		return errors.New("подарок не найден или не оплачен")
+	}
+	return nil
+}
+
 func (db *DB) ReadyGift(ctx context.Context, orderID string) error {
 	tag, err := db.Pool.Exec(ctx, `UPDATE orders SET status='provisioned',provisioned_at=COALESCE(provisioned_at,now()),updated_at=now() WHERE order_id=$1 AND kind='gift' AND status IN ('paid','provisioned')`, orderID)
 	if err != nil {
