@@ -48,7 +48,7 @@ func (b *Bot) ticketSummaryScreen(ctx context.Context, id, ticketID int64) (stri
 		if m.Assistant {
 			author = "Помощник"
 		}
-		text += fmt.Sprintf("\n\n<b>Последнее сообщение · %s</b>\n%s", author, escapeHTML(firstRunes(m.Text, 700)))
+		text += fmt.Sprintf("\n\n<b>Последнее сообщение · %s</b>\n%s", author, escapeHTML(firstRunes(m.Text, 3000)))
 		if m.FileID != nil {
 			text += "\n📎 Вложение"
 		}
@@ -167,7 +167,7 @@ func (b *Bot) SendTicketUpdate(ctx context.Context, id, ticketID int64, text, ki
 		parts = mdhtml.Chunks(text, 3000)
 	}
 	for i, part := range parts {
-		body := fmt.Sprintf("<b>%s · #%d</b>\n\n%s", label, ticketID, part)
+		body := fmt.Sprintf("<b>%s · #%d · часть %d из %d</b>\n\n%s", label, ticketID, i+1, len(parts), part)
 		var kb *telego.InlineKeyboardMarkup
 		if i == len(parts)-1 {
 			kb = ticketUpdateKeyboard(ticketID, ticket.Status == "open")

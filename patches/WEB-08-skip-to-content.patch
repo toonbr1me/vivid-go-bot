@@ -1,0 +1,65 @@
+--- a/internal/web/templates/layout.html
++++ b/internal/web/templates/layout.html
+@@ -17,6 +17,7 @@
+   {{block "head" .}}{{end}}
+ </head>
+ <body data-page="{{.View}}">
++  <a href="#main-content" class="skip-link">Перейти к содержимому</a>
+   {{block "header" .}}
+   <header class="site-header">
+     <div class="container header-inner">
+@@ -44,7 +45,7 @@
+ 
+   {{template "flash" .}}
+ 
+-  <main class="container page">
++  <main class="container page" id="main-content" tabindex="-1">
+     {{template "content" .}}
+   </main>
+ 
+--- a/internal/web/static/style.css
++++ b/internal/web/static/style.css
+@@ -651,6 +651,43 @@
+ .document { max-width: 760px; margin: 0 auto; }
+ .document p { color: color-mix(in srgb, var(--text) 88%, var(--muted)); }
+ 
++
++/* Ссылка «Перейти к содержимому» для клавиатурной навигации */
++.skip-link {
++  position: absolute;
++  left: 0;
++  top: 0;
++  width: 1px;
++  height: 1px;
++  padding: 0;
++  overflow: hidden;
++  clip: rect(0 0 0 0);
++  white-space: nowrap;
++  border: 0;
++  z-index: 1000;
++}
++.skip-link:focus {
++  position: fixed;
++  top: 10px;
++  left: 10px;
++  width: auto;
++  height: auto;
++  padding: 10px 16px;
++  margin: 0;
++  background: var(--accent);
++  color: var(--accent-text);
++  border-radius: calc(var(--radius) * .62);
++  border: 1px solid var(--border);
++  box-shadow: 0 10px 26px -14px color-mix(in srgb, var(--accent) 70%, transparent);
++  font-weight: 600;
++  font-size: .94rem;
++  text-decoration: none;
++  z-index: 1000;
++  clip: auto;
++  white-space: normal;
++  outline: none;
++}
++
+ /* Подвал */
+ .site-footer { border-top: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 55%, transparent); margin-top: 30px; }
+ .footer-inner { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 34px; padding-top: 38px; padding-bottom: 26px; }

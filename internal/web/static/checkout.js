@@ -30,6 +30,14 @@
     if (event.target.name === 'plan') recurring.checked = false;
     update();
   });
+  form.addEventListener('submit', () => {
+    if (!submit) return;
+    submit.disabled = true;
+    submit.setAttribute('aria-busy', 'true');
+    submit.textContent = submit.dataset.loadingText || 'Оформляем заказ…';
+    const status = document.getElementById('checkout-status');
+    if (status) status.textContent = 'Заказ оформляется, подождите…';
+  });
   // Consent is never restored by browser form-state restoration.
   window.addEventListener('pageshow', () => { recurring.checked = false; update(); });
   recurring.checked = false;

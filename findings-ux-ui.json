@@ -1,0 +1,67 @@
+[
+  {
+    "component": "Навигация сайта / шапка (site-header)",
+    "finding_id": "WEB-3",
+    "severity": "high",
+    "proposed_fix": {
+      "description": "На экранах ≤900px навигация просто скрывается (`.nav { display: none }`) без какого-либо управления: нет hamburger-кнопки, нет атрибутов aria-expanded/aria-controls, клавиатурный и скринридерный доступ потеряны. Предлагается добавить кнопку переключения меню, `id=\"site-nav\"` на `<nav>`, CSS-состояние `.nav--open` (открывающее панель под шапкой на узких экранах) и маленький скрипт переключения с поддержкой клавиши Escape и закрытия при клике по ссылке.",
+      "suggested_code": "HTML: <button class=\"nav-toggle\" id=\"nav-toggle\" aria-expanded=\"false\" aria-controls=\"site-nav\" aria-label=\"Основная навигация\"><span class=\"nav-icon\" aria-hidden=\"true\"></span></button>\n        <nav class=\"nav\" id=\"site-nav\" aria-label=\"Основная навигация\">…</nav>\nJS: toggle на клик → openMenu/closeMenu; document на Escape → closeMenu; клик по ссылке внутри .nav → closeMenu\nCSS: .nav-toggle скрыт на десктопе, показать через display: inline-flex @media (max-width: 900px); .nav { display: none; абсолютная панель под шапкой } → .nav.nav--open { display: flex; }; иконка гамбургера через ::before/::after с поворотом при aria-expanded=\"true\"."
+    },
+    "evidence": "internal/web/templates/layout.html:27-29 (nav без hamburger-кнопки); internal/web/static/style.css:680 (.nav { display: none } без альтернативы)",
+    "confidence": "high",
+    "can_apply_safely": true,
+    "patch": "patches/WEB-03-hamburger-menu.patch"
+  },
+  {
+    "component": "Доступность / клавиатурная навигация",
+    "finding_id": "WEB-8",
+    "severity": "high",
+    "proposed_fix": {
+      "description": "Нет ссылки «перейти к содержимому» (skip-to-content). Пользователи клавиатуры и скринридеров на каждой странице вынуждены перебирать все ссылки шапки, прежде чем добраться до основного контента (WCAG 2.4.1 Bypass Blocks). Предлагается добавить в `<body>` скрытую до фокуса ссылку `<a href=\"#main-content\" class=\"skip-link\">`, сделать `<main id=\"main-content\" tabindex=\"-1\">` опорой фокуса и оформить reveal-состояние `.skip-link:focus` (fixed, акцентный фон, высший z-index).",
+      "suggested_code": "HTML: <a href=\"#main-content\" class=\"skip-link\">Перейти к содержимому</a>\n        <main class=\"container page\" id=\"main-content\" tabindex=\"-1\">\nCSS: .skip-link { position: absolute; left:0; top:0; width:1px; height:1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; z-index: 1000; }\n        .skip-link:focus { position: fixed; top: 10px; left: 10px; padding: 10px 16px; background: var(--accent); color: var(--accent-text); border-radius: calc(var(--radius) * .62); border: 1px solid var(--border); z-index: 1000; clip: auto; white-space: normal; outline: none; }"
+    },
+    "evidence": "internal/web/templates/layout.html:19 (<body без skip-ссылки), 47 (<main> без id/tabindex); в templates и CSS skip-ссылка отсутствует полностью",
+    "confidence": "high",
+    "can_apply_safely": true,
+    "patch": "patches/WEB-08-skip-to-content.patch"
+  },
+  {
+    "component": "Герой-блок главной (landing)",
+    "finding_id": "WEB-9",
+    "severity": "medium",
+    "proposed_fix": {
+      "description": "Геро-картинка вставлена без атрибутов width/height — браузер не знает внутренних размеров до загрузки и не резервирует место, что вызывает CLS (прыгание разметки при рендеринге). `loading=\"eager\"` для вышеоконной картинки оправдано, но недостаточно. Предлагается добавить `width=\"800\" height=\"600\" decoding=\"async\"`; CSS `.hero-media img { aspect-ratio: 4 / 3 }` уже задаёт пропорции, так что место резервируется корректно как только атрибуты присутствуют. Это снижает неожиданные сдвиги разметки — важно для пользователей с вестибулярными и когнитивными особенностями и предотвращает ошибочные нажатия.",
+      "suggested_code": "<img src=\"{{.ImageURL}}\" alt=\"{{if .ImageAlt}}{{.ImageAlt}}{{else}}{{.Title}}{{end}}\" width=\"800\" height=\"600\" loading=\"eager\" decoding=\"async\">"
+    },
+    "evidence": "internal/web/templates/landing.html:24 (img без width/height); internal/web/static/style.css:279 (aspect-ratio только в CSS)",
+    "confidence": "high",
+    "can_apply_safely": true,
+    "patch": "patches/WEB-09-hero-image-cls.patch"
+  },
+  {
+    "component": "Загрузка скриптов / third-party",
+    "finding_id": "WEB-10",
+    "severity": "low",
+    "proposed_fix": {
+      "description": "Скрипт Telegram Web App (`https://telegram.org/js/telegram-web-app.js?65`) и `miniapp.js` подключаются на всех страницах публичного сайта через базовый `layout.html`, хотя WebApp API нужен только на страницах Mini App (`/app`, авторизация через мини-приложение). На маркетинговых страницах это лишний внешний запрос и выполнение чужого JS. Предлагается убрать оба тега из `layout.html` и подключать их только в `miniapp.html` (и оставить в `customer_layout.html`, где кабинет работает внутри WebApp — там они уже есть).",
+      "suggested_code": "Удалить из layout.html:6-7:\n  <script src=\"https://telegram.org/js/telegram-web-app.js?65\"></script>\n  <script src=\"/static/miniapp.js?v=1\" defer></script>\nДобавить в miniapp.html сразу после {{define \"content\"}}:\n  <script src=\"https://telegram.org/js/telegram-web-app.js?65\"></script>\n  <script src=\"/static/miniapp.js?v=1\" defer></script>\ncustomer_layout.html:8-9 уже содержит эти скрипты — менять не надо."
+    },
+    "evidence": "internal/web/templates/layout.html:6-7; customer_layout.html:8-9 (скрипты уже там, целесообразно)",
+    "confidence": "high",
+    "can_apply_safely": true,
+    "patch": "patches/WEB-10-telegram-webapp-script.patch"
+  },
+  {
+    "component": "Кабинет / профиль (привязка Telegram)",
+    "finding_id": "WEB-14",
+    "severity": "medium",
+    "proposed_fix": {
+      "description": "Ссылка привязки Telegram в профиле (`customer_account.html:36`) ведёт на `t.me/<bot>?start=link_<code>` (URL формируется в account.go:137), но без пояснения, куда ведёт переход, без `aria-label` и без предупреждения, что откроется бот/Telegram. Код привязки выводится без контекста срока действия. Предлагается добавить текстовую подсказку («Привязка откроет бота в Telegram…»), `aria-label` на обе варианты кнопки (`aria-label=\"Привязать Telegram (откроется в приложении Telegram)\"`), стиль muted small для подсказки и уточнение для кода («действует 30 минут, введите его в боте»).",
+      "suggested_code": "<p class=\"muted small\">Привязка откроет бота в Telegram для подтверждения аккаунта.</p>\n<a class=\"btn btn-ghost\" href=\"{{.Data.LinkURL}}\" aria-label=\"Привязать Telegram (откроется в приложении Telegram)\">Привязать Telegram</a>\n<a href=\"/account/profile?link=1\" aria-label=\"Привязать Telegram\">Привязать Telegram</a>\n<p class=\"muted small\">Код привязки: <code>{{.Data.LinkCode}}</code> — действует 30 минут, введите его в боте.</p>"
+    },
+    "evidence": "internal/web/templates/customer_account.html:36; account.go:137 (data.LinkURL = \"https://t.me/\" + BotUsername + \"?start=link_\" + code)",
+    "confidence": "high",
+    "can_apply_safely": true,
+    "patch": "patches/WEB-14-telegram-binding.patch"
+  }
+]

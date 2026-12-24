@@ -1,0 +1,9 @@
+--- a/internal/web/templates/landing.html
++++ b/internal/web/templates/landing.html
+@@ -23,4 +23,4 @@
+   {{if .ImageURL}}
+   <figure class="hero-media">
+-    <img src="{{.ImageURL}}" alt="{{if .ImageAlt}}{{.ImageAlt}}{{else}}{{.Title}}{{end}}" loading="eager">
++    <img src="{{.ImageURL}}" alt="{{if .ImageAlt}}{{.ImageAlt}}{{else}}{{.Title}}{{end}}" width="800" height="600" loading="eager" decoding="async">
+     {{if $.Data.StarterPrice}}<figcaption class="hero-media-price">от <strong>{{money $.Data.StarterPrice}}</strong> · оплата картой, СБП и звёздами</figcaption>{{end}}
+   </figure>

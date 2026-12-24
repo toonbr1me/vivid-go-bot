@@ -8,7 +8,7 @@
 </div>
 
 <section class="card">
-  {{if and .Data.Open .Data.CanCompensate}}<form method="post" action="/support/tickets/{{.Data.Ticket.ID}}/compensate"><input type="hidden" name="csrf" value="{{.CSRF}}"><button type="submit" class="btn btn-ghost">Компенсация · 3 дня</button><p class="muted small">Одна компенсация на обращение. Повторное нажатие продолжит ту же выдачу.</p></form>{{end}}
+  {{if and .Data.Open .Data.CanCompensate}}<form method="post" action="/support/tickets/{{.Data.Ticket.ID}}/compensate"><input type="hidden" name="csrf" value="{{.CSRF}}"><button type="submit" class="btn btn-ghost">Выдать компенсацию +3 дня (один раз на обращение)</button><p class="muted small">Компенсация выдаётся один раз на обращение.</p></form>{{end}}
   {{if .Data.Ticket.Context}}<p class="muted">{{.Data.Ticket.Context}}</p>{{end}}
   <h2>История переписки</h2>
   <div class="chat" id="chat" data-ticket="{{.Data.Ticket.ID}}" data-csrf="{{.CSRF}}" data-staff="{{.Data.Staff}}">

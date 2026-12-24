@@ -165,7 +165,7 @@ func (b *Bot) orderScreen(ctx context.Context, tgID int64, order domain.Order) (
 	p := order.Progress(time.Now())
 	text := "<b>" + escapeHTML(p.Label) + "</b>\n\n" + escapeHTML(p.Detail) + "\n\nЗаказ: <code>" + escapeHTML(order.OrderID) + "</code>"
 	rows := [][]telego.InlineKeyboardButton{}
-	if p.CanPay {
+	if p.CanPay && order.PaymentURL != nil && *order.PaymentURL != "" {
 		rows = append(rows, []telego.InlineKeyboardButton{urlButton("Оплатить", *order.PaymentURL)})
 	}
 	rows = append(rows, []telego.InlineKeyboardButton{button("Проверить статус", "check:"+order.OrderID)}, []telego.InlineKeyboardButton{button("Поддержка по заказу", "support:order:"+order.OrderID)}, []telego.InlineKeyboardButton{button("История покупок", "nav:history"), button("Меню", "nav:main")})

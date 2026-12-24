@@ -122,17 +122,16 @@ func (b *Bot) statsScreen(ctx context.Context, requested ...string) (string, *te
 		fmt.Sprintf("🎁 Пробных периодов: <b>%d</b>", summary.Trials),
 		fmt.Sprintf("✉️ Открытых обращений сейчас: <b>%d</b>", summary.OpenTickets),
 	}
-	rows := [][]telego.InlineKeyboardButton{{}, {}}
+	rows := [][]telego.InlineKeyboardButton{{}}
 	for i, p := range storage.StatsPeriods() {
 		label := p.Label
 		if p.Key == period.Key {
 			label = "✓ " + label
 		}
-		row := 0
-		if i >= 3 {
-			row = 1
+		if i > 0 && i%3 == 0 {
+			rows = append(rows, []telego.InlineKeyboardButton{})
 		}
-		rows[row] = append(rows[row], button(label, "admin:stats:"+p.Key))
+		rows[len(rows)-1] = append(rows[len(rows)-1], button(label, "admin:stats:"+p.Key))
 	}
 	rows = append(rows, []telego.InlineKeyboardButton{button("🔄 Обновить", "admin:stats:"+period.Key), button("Назад", "admin:home")})
 	return strings.Join(lines, "\n"), keyboard(rows...)

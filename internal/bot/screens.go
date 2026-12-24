@@ -649,9 +649,7 @@ func (b *Bot) supportScreen(ctx context.Context, tgID int64) (string, *telego.In
 	}
 	staff := b.isStaff(ctx, tgID)
 	kb := b.supportKeyboard(open, staff)
-	// Contact and existing conversations always precede optional self-help.
-	rows := [][]telego.InlineKeyboardButton{{{Text: "Связаться с поддержкой", CallbackData: "support:new", Style: "primary"}}}
-	rows = append(rows, kb.InlineKeyboard[1:len(kb.InlineKeyboard)-1]...)
+	rows := kb.InlineKeyboard
 	if !b.isSupportBot() {
 		rows = append(rows, []telego.InlineKeyboardButton{button("Проверить подписку и устройства", "nav:diagnostics")}, []telego.InlineKeyboardButton{button("Инструкция подключения", "nav:connect")})
 	}

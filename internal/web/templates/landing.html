@@ -21,7 +21,7 @@
   </div>
   {{if .ImageURL}}
   <figure class="hero-media">
-    <img src="{{.ImageURL}}" alt="{{if .ImageAlt}}{{.ImageAlt}}{{else}}{{.Title}}{{end}}" loading="eager">
+    <img src="{{.ImageURL}}" alt="{{if .ImageAlt}}{{.ImageAlt}}{{else}}{{.Title}}{{end}}" width="800" height="600" loading="eager">
     {{if $.Data.StarterPrice}}<figcaption class="hero-media-price">от <strong>{{money $.Data.StarterPrice}}</strong> · оплата картой, СБП и звёздами</figcaption>{{end}}
   </figure>
   {{else}}

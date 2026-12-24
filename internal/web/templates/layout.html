@@ -3,8 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
-  <script src="/static/miniapp.js?v=1" defer></script>
   <title>{{.Meta.Title}}</title>
   <meta name="description" content="{{.Meta.Description}}">
   <meta name="color-scheme" content="dark light">
@@ -17,6 +15,7 @@
   {{block "head" .}}{{end}}
 </head>
 <body data-page="{{.View}}">
+  <a href="#main-content" class="skip-link">Перейти к содержимому</a>
   {{block "header" .}}
   <header class="site-header">
     <div class="container header-inner">
@@ -24,7 +23,8 @@
         {{if .Site.LogoURL}}<img class="brand-logo" width="32" height="32" src="{{.Site.LogoURL}}" alt="{{.Site.Brand}}">{{else}}<span class="brand-mark">{{initials .Site.Brand}}</span>{{end}}
         <span>{{.Site.Brand}}</span>
       </a>
-      <nav class="nav" aria-label="Основная навигация">
+      <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Основная навигация"><span class="nav-icon" aria-hidden="true"></span></button>
+      <nav class="nav" id="site-nav" aria-label="Основная навигация">
         {{range .Site.Navigation}}<a href="{{.Href}}">{{.Label}}</a>{{end}}
       </nav>
       <div class="header-actions">
@@ -44,7 +44,7 @@
 
   {{template "flash" .}}
 
-  <main class="container page">
+  <main class="container page" id="main-content" tabindex="-1">
     {{template "content" .}}
   </main>
 
@@ -91,6 +91,7 @@
   {{range .Site.Scripts}}<script src="{{.}}" defer></script>{{end}}
   {{range .Page.Scripts}}<script src="{{.}}" defer></script>{{end}}
   {{block "scripts" .}}{{end}}
+  <script>(function(){var b=document.getElementById('nav-toggle'),n=document.getElementById('site-nav');if(!b||!n)return;b.addEventListener('click',function(){var o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',!o);n.classList.toggle('nav--open',!o);});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&b.getAttribute('aria-expanded')==='true'){b.setAttribute('aria-expanded','false');n.classList.remove('nav--open');}});n.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){b.setAttribute('aria-expanded','false');n.classList.remove('nav--open');});});})();</script>
 </body>
 </html>
 {{end}}

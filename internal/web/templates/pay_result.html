@@ -31,7 +31,8 @@
   <div class="field">
     <label for="sub-url">Ссылка на подписку</label>
     <div class="copy-row">
-      <input id="sub-url" value="{{.Data.Access.URL}}" readonly onclick="this.select()">
+      <input id="sub-url" value="{{.Data.Access.URL}}" readonly aria-label="Ссылка на подписку">
+      <button type="button" class="btn btn-ghost" data-copy-target="#sub-url">Скопировать</button>
       <a class="btn btn-primary" href="{{.Data.Access.URL}}" target="_blank" rel="noopener">Открыть</a>
     </div>
   </div>

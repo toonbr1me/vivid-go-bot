@@ -1,0 +1,20 @@
+--- a/internal/web/templates/layout.html
++++ b/internal/web/templates/layout.html
+@@ -3,8 +3,6 @@
+ <head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+-  <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
+-  <script src="/static/miniapp.js?v=1" defer></script>
+   <title>{{.Meta.Title}}</title>
+   <meta name="description" content="{{.Meta.Description}}">
+   <meta name="color-scheme" content="dark light">
+--- a/internal/web/templates/miniapp.html
++++ b/internal/web/templates/miniapp.html
+@@ -1,4 +1,6 @@
+ {{define "content"}}
++  <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
++  <script src="/static/miniapp.js?v=1" defer></script>
+ <section class="card stack" aria-labelledby="app-title">
+   <h1 id="app-title">Открываем кабинет</h1>
+   <p id="miniapp-status" role="status">Проверяем вход через Telegram…</p>

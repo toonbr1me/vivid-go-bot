@@ -27,7 +27,8 @@ func miniAppURL(cfg *config.Settings) string {
 func (b *Bot) syncMiniAppMenu(ctx context.Context) error {
 	target := miniAppURL(b.cfg.Current())
 	if target == "" {
-		return nil
+		// Сайт не настроен — убираем кнопку меню «Кабинет», чтобы не вела на мёртвую ссылку.
+		return b.api.SetChatMenuButton(ctx, &telego.SetChatMenuButtonParams{MenuButton: &telego.MenuButtonCommands{Type: "commands"}})
 	}
 	current, err := b.api.GetChatMenuButton(ctx, &telego.GetChatMenuButtonParams{})
 	if err != nil {

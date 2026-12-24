@@ -42,3 +42,23 @@
   window.addEventListener('pageshow', () => update());
   update();
 })();
+
+(() => {
+  'use strict';
+  document.querySelectorAll('[data-copy-target]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const target = document.querySelector(btn.dataset.copyTarget);
+      if (!target) return;
+      const text = target.value;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (err) {
+        target.select();
+        document.execCommand('copy');
+      }
+      const old = btn.textContent;
+      btn.textContent = 'Скопировано';
+      setTimeout(() => btn.textContent = old, 1200);
+    });
+  });
+})();

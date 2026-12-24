@@ -88,9 +88,19 @@
         </tbody>
       </table>
     </div>
-    <p class="muted small">Ссылки для приглашений: <code>{{.Data.SiteURL}}/?ref=КОД</code>{{if .Data.BotUsername}} и
-      <code>https://t.me/{{.Data.BotUsername}}?start=promo_КОД</code>{{end}} — по ним считаются
-      переходы и регистрации, а код применится сам при покупке.</p>
+    <p class="muted small">Ссылки для приглашений:</p>
+    {{range .Data.Codes}}
+    <div class="copy-row" style="margin-bottom: 6px;">
+      <input id="ref-{{.Code}}" value="{{.Data.SiteURL}}/?ref={{.Code}}" readonly aria-label="Реферальная ссылка {{.Code}}">
+      {{if .Data.BotUsername}}
+      <input id="bot-{{.Code}}" value="https://t.me/{{.Data.BotUsername}}?start=promo_{{.Code}}" readonly aria-label="Ссылка в боте {{.Code}}">
+      <button type="button" class="btn btn-ghost btn-sm" data-copy-target="#ref-{{.Code}}">Скопировать ссылку</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-copy-target="#bot-{{.Code}}">Скопировать ссылку в боте</button>
+      {{else}}
+      <button type="button" class="btn btn-ghost btn-sm" data-copy-target="#ref-{{.Code}}">Скопировать ссылку</button>
+      {{end}}
+    </div>
+    {{end}}
     {{else}}
     <p class="muted">Своих кодов пока нет. Их создаёт владелец сервиса в админке.</p>
     {{end}}

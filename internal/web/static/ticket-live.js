@@ -73,16 +73,37 @@
   }
 
   var source = new EventSource('/support/tickets/' + ticketID + '/updates');
-  source.onmessage = function (event) {
-    try {
-      var payload = JSON.parse(event.data);
-      if (payload && payload.messages) {
-        render(payload.messages);
-        ['ticket-compose', 'ticket-resolve'].forEach(function(id){var form=document.getElementById(id);if(form)form.hidden=!payload.open;});
-        markRead();
+  var reconnectTimeout, backoff = 1000;
+  var statusEl = document.createElement('div');
+  statusEl.className = 'muted small';
+  statusEl.style.marginBottom = '8px';
+  statusEl.setAttribute('aria-live', 'polite');
+  chat.parentNode.insertBefore(statusEl, chat);
+  function setStatus(text) { statusEl.textContent = text; }
+  function connect() {
+    source = new EventSource('/support/tickets/' + ticketID + '/updates');
+    source.onopen = function () { backoff = 1000; setStatus('Подключено'); };
+    source.onmessage = function (event) {
+      try {
+        var payload = JSON.parse(event.data);
+        if (payload && payload.messages) {
+          render(payload.messages);
+          ['ticket-compose', 'ticket-resolve'].forEach(function(id){var form=document.getElementById(id);if(form)form.hidden=!payload.open;});
+          markRead();
+        }
+      } catch (err) {
+        // Поток прислал не то: молча ждём следующего обновления.
       }
-    } catch (err) {
-      // Поток прислал не то: молча ждём следующего обновления.
-    }
-  };
+    };
+    source.onerror = function () {
+      source.close();
+      setStatus('Переподключение…');
+      clearTimeout(reconnectTimeout);
+      reconnectTimeout = setTimeout(function () {
+        backoff = Math.min(backoff * 2, 30000);
+        connect();
+      }, backoff);
+    };
+  }
+  connect();
 })();

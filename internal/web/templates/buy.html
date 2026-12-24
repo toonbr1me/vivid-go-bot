@@ -73,7 +73,7 @@
       </label>
       {{end}}
     </div>
-    <div class="checkout-summary"><p id="checkout-summary" aria-live="polite">{{range .Data.Quotes}}{{if eq .Quote.Plan.ID $.Data.Selected}}К оплате: {{money .Quote.Amount}} · {{.Quote.Plan.Days}} {{daysWord .Quote.Plan.Days}} · {{.Devices}} устройств · ориентировочно до {{.Until}}{{end}}{{end}}</p><button class="btn btn-primary btn-lg btn-block" type="submit">Перейти к оплате</button></div>
+    <div class="checkout-summary"><p id="checkout-summary" aria-live="polite">{{range .Data.Quotes}}{{if eq .Quote.Plan.ID $.Data.Selected}}К оплате: {{money .Quote.Amount}} · {{.Quote.Plan.Days}} {{daysWord .Quote.Plan.Days}} · {{.Devices}} устройств · ориентировочно до {{.Until}}{{end}}{{end}}</p><button id="checkout-submit" class="btn btn-primary btn-lg btn-block" type="submit" data-loading-text="Оформляем заказ…">Перейти к оплате</button><span id="checkout-status" class="muted small" aria-live="polite"></span></div>
     <p class="muted small">Оставшийся оплаченный срок сохранится. Итоговая дата рассчитывается при выдаче доступа.</p>
     <p class="muted small">Оплата проходит на стороне шлюза. Мы не храним данные карты.</p>
     {{else}}
