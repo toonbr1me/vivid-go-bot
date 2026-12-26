@@ -257,6 +257,9 @@ func (s *Server) routes() {
 		http.Redirect(w, r, "/static/favicon.svg", http.StatusTemporaryRedirect)
 	})
 	s.mux.HandleFunc("/", s.notFound)
+	// Короткие промо-ссылки вида /promo/PROMOCODE — регистрируются последними,
+	// чтобы не конфликтовать со статическими роутами и приватными страницами темы.
+	s.mux.HandleFunc("GET /promo/{code}", s.shortPromoLink)
 }
 
 // ---------------------------------------------------------------------------
@@ -595,6 +598,55 @@ func (s *Server) clientIP(r *http.Request) string {
 		return real
 	}
 	return remoteIP
+}
+
+// shortPromoLink обрабатывает короткие промо-ссылки вида /promo/PROMOCODE.
+// Если код найден в базе промокодов — ставит cookie vivid_ref и редиректит
+// на страницу покупки. Если не найден — показывает 404.
+func (s *Server) shortPromoLink(w http.ResponseWriter, r *http.Request) {
+	code := strings.TrimSpace(r.PathValue("code"))
+	// Промокод: латиница, цифры, дефис, подчёркивание; длина 1-32.
+	if len(code) == 0 || len(code) > 32 {
+		s.notFound(w, r)
+		return
+	}
+	if !isPromoCodeFormat(code) {
+		s.notFound(w, r)
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	defer cancel()
+	_, err := s.db.PromoCode(ctx, code)
+	if err != nil {
+		s.notFound(w, r)
+		return
+	}
+	// Ставим cookie как в captureRef — чтобы recordReferral и partnerPromoFromRef сработали.
+	http.SetCookie(w, &http.Cookie{
+		Name:     refCookie,
+		Value:    code,
+		Path:     "/",
+		HttpOnly: true,
+		Secure:   s.isSecure(r),
+		SameSite: http.SameSiteLaxMode,
+		MaxAge:   30 * 24 * 60 * 60,
+	})
+	if err := s.db.RecordPromoVisit(ctx, strings.ToUpper(code)); err != nil {
+		s.log.Debug("не удалось посчитать переход по промокоду", "err", err)
+	}
+	// Редирект на страницу покупки — код применится автоматически через partnerPromoFromRef.
+	http.Redirect(w, r, "/buy?promo="+url.QueryEscape(code), http.StatusSeeOther)
+}
+
+// isPromoCodeFormat проверяет, что строка похожа на промокод:
+// латинские буквы, цифры, дефис или подчёркивание.
+func isPromoCodeFormat(code string) bool {
+	for _, r := range code {
+		if !((r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '-' || r == '_') {
+			return false
+		}
+	}
+	return true
 }
 
 // rateLimiter — грубое ограничение на формы: без него один скрипт может
