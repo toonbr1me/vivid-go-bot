@@ -52,8 +52,10 @@ func (b *Bot) handleStart(ctx *telegohandler.Context, message telego.Message) er
 			slog.Warn("выбор вида бота", "err", err)
 		}
 	}
-	if code, ok := deepLinkArg(message.Text, "link_"); ok {
-		b.attachWebAccount(ctx, chatID, tgID, code)
+	if _, ok := deepLinkArg(message.Text, "link_"); ok {
+		if chatID.ID == tgID {
+			b.send(ctx, chatID, "Для привязки откройте свой кабинет Google → Профиль → Вход и документы. Отправьте команду подтверждения из своего кабинета. Не используйте чужие команды: так вы можете привязать Telegram к чужому кабинету. Если профиль Telegram уже существует, будет создана только заявка в поддержку.", keyboard(b.backRow()))
+		}
 		return nil
 	}
 	b.showCommandScreen(ctx, chatID, "main", tgID)
@@ -73,13 +75,16 @@ func deepLinkArg(text, prefix string) (string, bool) {
 // подписка, история и поддержка остаются общими с ботом.
 func (b *Bot) handleWebLoginCommand(ctx *telegohandler.Context, message telego.Message) error {
 	tgID := message.From.ID
+	if message.Chat.ID != tgID {
+		return nil
+	}
 	chatID := telego.ChatID{ID: message.Chat.ID}
 	subject, err := b.subject(ctx, tgID)
 	if err != nil {
 		b.send(ctx, chatID, b.texts.Common.ProfileError, keyboard(b.backRow()))
 		return nil
 	}
-	code, err := b.db.CreateLinkCode(ctx, subject.ID)
+	code, err := b.db.CreateLoginCode(ctx, subject.ID)
 	if err != nil {
 		b.send(ctx, chatID, b.texts.Session.CodeFailed, keyboard(b.backRow()))
 		return nil
@@ -90,10 +95,24 @@ func (b *Bot) handleWebLoginCommand(ctx *telegohandler.Context, message telego.M
 	var kb *telego.InlineKeyboardMarkup
 	if site := b.siteURL(); site != "" {
 		kb = keyboard([]telego.InlineKeyboardButton{
-			urlButton(b.texts.Session.OpenSite, site+"/login?code="+code),
+			urlButton(b.texts.Session.OpenSite, site+"/login"),
 		})
 	}
 	b.send(ctx, chatID, text, kb)
+	return nil
+}
+
+// Confirmation must be copied from the signed-in page, not supplied by a start URL.
+func (b *Bot) handleConfirmLink(ctx *telegohandler.Context, message telego.Message) error {
+	if message.From == nil || message.Chat.ID != message.From.ID || message.Chat.Type != "private" || message.ForwardOrigin != nil || message.ViaBot != nil {
+		return nil
+	}
+	fields := strings.Fields(message.Text)
+	code := ""
+	if len(fields) == 2 && strings.HasPrefix(fields[1], "bind-") {
+		code = fields[1]
+	}
+	b.attachWebAccount(ctx, telego.ChatID{ID: message.Chat.ID}, message.From.ID, code)
 	return nil
 }
 
@@ -130,7 +149,13 @@ func (b *Bot) attachWebAccount(ctx context.Context, chatID telego.ChatID, tgID i
 	current, err := b.db.SubjectByTelegramID(ctx, tgID)
 	switch {
 	case err == nil && current.ID != subject.ID:
-		b.send(ctx, chatID, b.texts.Session.AnotherProfile+"\n\nПоддержка поможет проверить оба профиля и сохранить оплаченные подписки и историю.", keyboard([]telego.InlineKeyboardButton{button("Помощь с объединением профилей", "support:new")}, b.backRow()))
+		ticket, err := b.db.RequestLinkReview(ctx, code, subject.ID, current.ID, tgID)
+		if err != nil {
+			b.send(ctx, chatID, "Не удалось подтвердить привязку. Получите новый код в кабинете или обратитесь в поддержку.", keyboard([]telego.InlineKeyboardButton{button("Поддержка", "support:new")}))
+			return
+		}
+		b.notifyStaff(ctx, ticket, "Проверка привязки Telegram. См. внутреннюю заметку в веб-кабинете.")
+		b.send(ctx, chatID, fmt.Sprintf("Создано обращение #%d. Профили не объединены. Поддержка проверит оба профиля перед привязкой.", ticket.ID), keyboard([]telego.InlineKeyboardButton{button("Открыть обращение", fmt.Sprintf("ticket:%d", ticket.ID))}))
 		return
 	case err != nil && !errors.Is(err, storage.ErrNotFound):
 		b.send(ctx, chatID, b.texts.Session.TelegramFailed, keyboard(b.backRow()))

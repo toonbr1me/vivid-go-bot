@@ -50,7 +50,7 @@ func TestLinkCodesAreOneTime(t *testing.T) {
 	if err != nil {
 		t.Fatalf("субъект: %v", err)
 	}
-	code, err := db.CreateLinkCode(ctx, subject.ID)
+	code, err := db.CreateLoginCode(ctx, subject.ID)
 	if err != nil {
 		t.Fatalf("код: %v", err)
 	}

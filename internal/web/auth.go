@@ -122,7 +122,7 @@ func (s *Server) requireSubject(w http.ResponseWriter, r *http.Request, next str
 
 type loginData struct {
 	Next          string
-	Code          string
+	Code          string // Kept empty for custom themes; never prefill credentials from a URL.
 	GoogleEnabled bool
 	GoogleError   string
 	SupportURL    string
@@ -135,7 +135,6 @@ func (s *Server) loginPage(w http.ResponseWriter, r *http.Request) {
 	}
 	data := loginData{
 		Next:          localPath(r.URL.Query().Get("next"), "/account"),
-		Code:          strings.TrimSpace(r.URL.Query().Get("code")),
 		GoogleEnabled: s.cfg.Current().GoogleClientID != "" && s.cfg.Current().GoogleSecret != "",
 	}
 	if r.URL.Query().Get("error") == "google" {

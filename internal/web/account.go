@@ -126,7 +126,7 @@ func (s *Server) accountPage(w http.ResponseWriter, r *http.Request) {
 	if subject.RefCode != nil && s.cfg.Current().BotUsername != "" {
 		data.RefLink = "https://t.me/" + s.cfg.Current().BotUsername + "?start=ref_" + *subject.RefCode
 	}
-	if topic := r.URL.Query().Get("link"); topic == "1" && subject.TelegramID == nil {
+	if r.Method == http.MethodPost && subject.TelegramID == nil && subject.GoogleSub != nil {
 		data.ShowLink = true
 		code, err := s.db.CreateLinkCode(ctx, subject.ID)
 		if err != nil {
@@ -134,7 +134,7 @@ func (s *Server) accountPage(w http.ResponseWriter, r *http.Request) {
 		} else {
 			data.LinkCode = code
 			if s.cfg.Current().BotUsername != "" {
-				data.LinkURL = "https://t.me/" + s.cfg.Current().BotUsername + "?start=link_" + code
+				data.LinkURL = "https://t.me/" + s.cfg.Current().BotUsername + "?start=link_help"
 			}
 		}
 	}
